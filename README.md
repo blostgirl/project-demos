@@ -5,7 +5,7 @@
 | Demo | What it shows |
 |---|---|
 | [BusinessSkills.ro](https://blostgirl.github.io/project-demos/businessskills/en/) | A shop for business courses and Excel templates, with an admin panel |
-| [Supply chain course](https://blostgirl.github.io/supply-chain-pilot/) | One course module with five short videos, a guided lab, a quiz and an Excel tool |
+| [Supply chain course](https://blostgirl.github.io/project-demos/supply-chain/) | One course module with five short videos, a guided lab, a quiz and an Excel tool |
 | [Life in Progress](https://blostgirl.github.io/project-demos/life-in-progress/) | A library of reading notes with content plans |
 | [BookMind](https://blostgirl.github.io/project-demos/bookmind/) | A reading assistant for nonfiction books |
 | [Masa Noastră](https://blostgirl.github.io/project-demos/masa-noastra/) | A weekly menu organiser with a shopping list, nutrition and costs |

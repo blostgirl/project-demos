@@ -1,0 +1,267 @@
+WEBVTT
+
+00:00:00.700 --> 00:00:02.081
+Welcome back.
+
+00:00:02.341 --> 00:00:07.826
+Today I will show you one of the most
+famous problems in supply chains.
+
+00:00:08.086 --> 00:00:10.113
+Customers buy a little more.
+
+00:00:10.373 --> 00:00:12.133
+Only 10 percent.
+
+00:00:12.393 --> 00:00:17.865
+But far away, at the start of the
+chain, orders jump by 80 percent.
+
+00:00:18.125 --> 00:00:22.870
+Nobody lied, and nobody made
+a mistake in the calculation.
+
+00:00:23.130 --> 00:00:24.564
+So what happened?
+
+00:00:25.974 --> 00:00:28.415
+Let us build a small experiment.
+
+00:00:28.675 --> 00:00:34.071
+We have a customer, a distribution
+centre, a factory, and a supplier.
+
+00:00:34.531 --> 00:00:37.048
+Everybody follows the same rule.
+
+00:00:37.308 --> 00:00:39.834
+Each week they order what they sold.
+
+00:00:40.294 --> 00:00:43.666
+And everybody wants to
+keep one week of stock.
+
+00:00:43.926 --> 00:00:45.486
+It sounds sensible.
+
+00:00:45.746 --> 00:00:53.278
+For a long time, customers buy 100
+pieces a week, and everybody orders 100.
+
+00:00:53.538 --> 00:00:55.134
+Life is quiet.
+
+00:00:56.544 --> 00:01:00.773
+In week 4, customers buy 110 pieces.
+
+00:01:01.033 --> 00:01:02.537
+Only ten more.
+
+00:01:02.797 --> 00:01:04.797
+Follow the numbers with me.
+
+00:01:05.257 --> 00:01:07.617
+The centre sold 110.
+
+00:01:07.877 --> 00:01:15.759
+It also wants more stock now, because
+one week of stock is 110 and not 100.
+
+00:01:16.019 --> 00:01:19.732
+So it adds ten, and it orders 120.
+
+00:01:20.192 --> 00:01:22.924
+The factory does not see the customer.
+
+00:01:23.184 --> 00:01:26.493
+It sees only an order for 120.
+
+00:01:26.753 --> 00:01:29.826
+So it believes that demand grew by 20.
+
+00:01:30.086 --> 00:01:35.240
+It adds 20 for its own
+stock, and it orders 140.
+
+00:01:35.700 --> 00:01:39.763
+The supplier sees 140, and it adds 40.
+
+00:01:40.023 --> 00:01:44.055
+It orders 180 pieces from the steel mill.
+
+00:01:44.315 --> 00:01:47.214
+The customer wanted ten more pieces.
+
+00:01:47.474 --> 00:01:49.327
+The mill sees 80 more.
+
+00:01:50.737 --> 00:01:53.686
+Now look at the picture over twelve weeks.
+
+00:01:54.146 --> 00:01:56.552
+This flat line is the customer.
+
+00:01:56.812 --> 00:01:58.564
+It is almost boring.
+
+00:01:59.024 --> 00:02:01.140
+The centre moves a little more.
+
+00:02:01.600 --> 00:02:03.804
+The factory moves more again.
+
+00:02:04.264 --> 00:02:06.920
+And the supplier has a wild life.
+
+00:02:07.180 --> 00:02:12.813
+After 180 pieces, it orders
+only 60 in the next week.
+
+00:02:13.073 --> 00:02:18.197
+First there is overtime, and one
+week later the machines stand still.
+
+00:02:18.457 --> 00:02:20.566
+This picture looks like a whip.
+
+00:02:20.826 --> 00:02:24.782
+A small move of the hand,
+and a big move at the end.
+
+00:02:25.042 --> 00:02:27.762
+That is why we call it the bullwhip effect.
+
+00:02:29.172 --> 00:02:30.392
+What do you think?
+
+00:02:30.652 --> 00:02:32.748
+What would make this wave smaller?
+
+00:02:33.008 --> 00:02:36.199
+Pause the video and write down one idea.
+
+00:02:41.659 --> 00:02:43.685
+The best idea is simple.
+
+00:02:43.945 --> 00:02:47.129
+Let everyone see the real customer demand.
+
+00:02:47.389 --> 00:02:53.674
+If the supplier knows that customers
+want 110, it does not have to guess.
+
+00:02:54.134 --> 00:02:57.158
+The second idea is less stock cover.
+
+00:02:57.418 --> 00:03:04.515
+If deliveries are faster and more reliable,
+nobody needs a full week of extra stock.
+
+00:03:05.925 --> 00:03:08.535
+In real life there are more causes.
+
+00:03:08.795 --> 00:03:15.335
+Researchers described four of them
+in 1997, and they are still with us.
+
+00:03:15.795 --> 00:03:20.152
+First, companies guess demand
+from the orders they receive.
+
+00:03:20.412 --> 00:03:22.245
+This was our experiment.
+
+00:03:22.705 --> 00:03:25.988
+Second, companies order in big batches.
+
+00:03:26.248 --> 00:03:29.665
+They order once a month
+instead of every day.
+
+00:03:29.925 --> 00:03:34.186
+So the supplier sees nothing
+for weeks, and then a mountain.
+
+00:03:34.646 --> 00:03:36.300
+Third, promotions.
+
+00:03:36.560 --> 00:03:40.739
+When the price is low,
+everybody buys for three months.
+
+00:03:40.999 --> 00:03:42.620
+Then they buy nothing.
+
+00:03:43.080 --> 00:03:44.501
+And fourth, fear.
+
+00:03:44.761 --> 00:03:50.011
+When a product is short, customers
+order double, and they hope to get half.
+
+00:03:50.271 --> 00:03:52.866
+When the product is back, they cancel.
+
+00:03:53.126 --> 00:03:58.306
+Maybe you remember the empty
+shelves in spring 2020.
+
+00:03:59.716 --> 00:04:01.879
+You can try this in your workbook.
+
+00:04:02.339 --> 00:04:07.199
+On the sheet Bullwhip, you change
+the customer demand in one week.
+
+00:04:07.459 --> 00:04:10.769
+The file calculates all orders in the chain.
+
+00:04:11.229 --> 00:04:15.958
+You can also change the weeks of
+stock that each company wants.
+
+00:04:16.218 --> 00:04:17.631
+Now it is one.
+
+00:04:18.091 --> 00:04:19.771
+Let us try zero.
+
+00:04:20.031 --> 00:04:21.877
+The wave disappears.
+
+00:04:22.137 --> 00:04:26.246
+Everybody orders exactly
+what the customer wants.
+
+00:04:26.706 --> 00:04:27.937
+And now two.
+
+00:04:28.197 --> 00:04:30.263
+The wave becomes a storm.
+
+00:04:30.523 --> 00:04:34.851
+The highest order jumps, and
+some orders fall to zero.
+
+00:04:36.261 --> 00:04:39.511
+Orders vary more and more
+when you go upstream.
+
+00:04:39.971 --> 00:04:43.737
+The cause is the system,
+not a careless person.
+
+00:04:43.997 --> 00:04:48.456
+In our example, every company
+followed a sensible rule.
+
+00:04:48.916 --> 00:04:54.641
+And the medicine is to share the real
+demand and to shorten the waiting time.
+
+00:04:54.901 --> 00:05:00.439
+Next, I will introduce you to the company
+that you will work for in this course.
+
+00:05:00.699 --> 00:05:01.832
+See you there.

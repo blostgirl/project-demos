@@ -1,0 +1,249 @@
+WEBVTT
+
+00:00:00.700 --> 00:00:01.902
+Hello again.
+
+00:00:02.162 --> 00:00:05.993
+Imagine that today is your
+first day in a new job.
+
+00:00:06.253 --> 00:00:09.709
+You have a desk, a badge,
+and a hundred questions.
+
+00:00:09.969 --> 00:00:13.000
+The company is called Danube Components.
+
+00:00:13.260 --> 00:00:15.429
+It is not a real company.
+
+00:00:15.689 --> 00:00:20.979
+We made it for this course, so you can
+make mistakes without hurting anybody.
+
+00:00:21.239 --> 00:00:22.825
+Let me show you around.
+
+00:00:24.235 --> 00:00:28.883
+Danube Components has two
+factories, both in Romania.
+
+00:00:29.143 --> 00:00:32.471
+One is in Brașov and one is in Galați.
+
+00:00:32.931 --> 00:00:35.560
+It has three distribution centres.
+
+00:00:35.820 --> 00:00:38.897
+Bucharest, Budapest, and Nuremberg.
+
+00:00:39.357 --> 00:00:42.619
+It sells 40 products in four families.
+
+00:00:43.079 --> 00:00:48.399
+There are 120 customers in
+several European countries.
+
+00:00:48.859 --> 00:00:55.681
+And in 2025 it sold products
+for about 3.1 million euro.
+
+00:00:55.941 --> 00:00:57.976
+This is a small company.
+
+00:00:58.236 --> 00:01:01.710
+That is good for us, because
+we can see all of it.
+
+00:01:03.120 --> 00:01:05.015
+Let us look at the products.
+
+00:01:05.275 --> 00:01:07.189
+You already know the bearings.
+
+00:01:07.449 --> 00:01:09.675
+They let a shaft turn easily.
+
+00:01:10.135 --> 00:01:12.575
+Fasteners are bolts and clamps.
+
+00:01:12.835 --> 00:01:16.250
+They are cheap, and customers buy thousands.
+
+00:01:16.710 --> 00:01:19.179
+Seals are mostly rubber rings.
+
+00:01:19.439 --> 00:01:21.919
+They keep the oil inside a machine.
+
+00:01:22.179 --> 00:01:25.432
+When a seal is broken,
+you see it on the floor.
+
+00:01:25.892 --> 00:01:28.728
+And hydraulics are hoses and fittings.
+
+00:01:28.988 --> 00:01:33.785
+Oil runs through them under high
+pressure and moves heavy things.
+
+00:01:34.045 --> 00:01:37.761
+Often we put them together
+when a customer orders.
+
+00:01:39.170 --> 00:01:43.400
+The Bucharest centre serves
+Romania and Bulgaria.
+
+00:01:43.860 --> 00:01:46.813
+Budapest serves Hungary and Poland.
+
+00:01:47.273 --> 00:01:51.118
+And Nuremberg serves
+Germany, Austria, and Italy.
+
+00:01:51.578 --> 00:01:55.267
+Behind the factories there are 16 suppliers.
+
+00:01:55.527 --> 00:01:57.756
+Some are one day away by truck.
+
+00:01:58.016 --> 00:02:03.953
+One is in Ningbo, in China, and
+its parts need about 75 days.
+
+00:02:05.363 --> 00:02:07.147
+I will be honest with you.
+
+00:02:07.407 --> 00:02:09.688
+This company has problems.
+
+00:02:09.948 --> 00:02:11.703
+That is why you are here.
+
+00:02:12.163 --> 00:02:16.438
+Some deliveries are late, and
+nobody agrees on the number.
+
+00:02:16.898 --> 00:02:20.933
+There is a lot of stock, and
+still some products are missing.
+
+00:02:21.193 --> 00:02:24.395
+Yes, both are possible at the same time.
+
+00:02:24.855 --> 00:02:27.108
+And the data is not clean.
+
+00:02:27.368 --> 00:02:30.413
+The same place can appear under two names.
+
+00:02:30.673 --> 00:02:33.429
+You will find such mistakes in your files.
+
+00:02:33.689 --> 00:02:35.495
+They are there on purpose.
+
+00:02:36.905 --> 00:02:38.620
+Let us test your eyes.
+
+00:02:38.880 --> 00:02:42.363
+In the list of sites, you see Budapest DC.
+
+00:02:42.623 --> 00:02:48.543
+Further down you see BUDAPEST DC,
+in capital letters, with two spaces.
+
+00:02:48.803 --> 00:02:50.800
+Is it one centre or two?
+
+00:02:51.060 --> 00:02:52.270
+What do you do?
+
+00:02:52.530 --> 00:02:54.035
+Pause and decide.
+
+00:02:58.495 --> 00:03:00.121
+It is one centre.
+
+00:03:00.381 --> 00:03:02.673
+A person sees it in a second.
+
+00:03:02.933 --> 00:03:04.768
+A computer does not.
+
+00:03:05.028 --> 00:03:07.971
+It counts eleven sites instead of ten.
+
+00:03:08.231 --> 00:03:13.187
+So you keep one row, and you write
+down why you removed the other one.
+
+00:03:13.447 --> 00:03:15.494
+This note is important.
+
+00:03:15.754 --> 00:03:18.201
+Next month nobody will remember.
+
+00:03:19.611 --> 00:03:22.297
+This is the file for your first lab.
+
+00:03:22.757 --> 00:03:26.455
+On the sheet Sites, you see
+the places in the chain.
+
+00:03:26.715 --> 00:03:32.662
+There are suppliers, factories, centres,
+and three customers as examples.
+
+00:03:33.122 --> 00:03:38.958
+The column Result compares the names
+without spaces and capital letters.
+
+00:03:39.218 --> 00:03:42.577
+If two rows are the same
+place, it tells you.
+
+00:03:43.037 --> 00:03:46.934
+Your task is one page that
+shows the whole chain.
+
+00:03:47.194 --> 00:03:49.068
+You need about one hour.
+
+00:03:49.328 --> 00:03:52.700
+The exercise sheet leads you step by step.
+
+00:03:54.110 --> 00:03:58.477
+Two factories, three centres,
+and four product families.
+
+00:03:58.737 --> 00:04:00.953
+You will know them by heart soon.
+
+00:04:01.413 --> 00:04:05.454
+The company is invented,
+but its problems are real.
+
+00:04:05.714 --> 00:04:08.257
+You will find them in many companies.
+
+00:04:08.717 --> 00:04:13.302
+And please, write down every
+change that you make in the data.
+
+00:04:13.562 --> 00:04:16.896
+Now open your starter file and try the lab.
+
+00:04:17.156 --> 00:04:19.190
+After that, take the quiz.
+
+00:04:19.450 --> 00:04:23.024
+In Module 2 we will ask a bigger question.
+
+00:04:23.284 --> 00:04:27.404
+What does a company promise, and
+what kind of chain does it need?
+
+00:04:27.664 --> 00:04:29.606
+Good luck, and see you there.
