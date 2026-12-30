@@ -1,0 +1,1461 @@
+<!doctype html>
+<html lang="en">
+<head><link rel="icon" href="data:,">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Life in Progress · demo</title>
+<meta name="robots" content="noindex">
+<style>
+@font-face{font-family:"Cormorant Garamond";font-weight:500;font-style:normal;font-display:swap;src:url(fonts/cormorant-garamond-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Cormorant Garamond";font-weight:600;font-style:normal;font-display:swap;src:url(fonts/cormorant-garamond-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Cormorant Garamond";font-weight:700;font-style:normal;font-display:swap;src:url(fonts/cormorant-garamond-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Cormorant Garamond";font-weight:500;font-style:italic;font-display:swap;src:url(fonts/cormorant-garamond-latin-500-italic.woff2) format("woff2")}
+@font-face{font-family:"DM Sans";font-weight:400;font-display:swap;src:url(fonts/dm-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"DM Sans";font-weight:500;font-display:swap;src:url(fonts/dm-sans-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"DM Sans";font-weight:600;font-display:swap;src:url(fonts/dm-sans-latin-600-normal.woff2) format("woff2")}
+.demo-note{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;justify-content:space-between;background:#5A443B;color:#FAF5ED;margin:-16px 0 20px;padding:10px 20px;font:14px/1.5 "DM Sans",sans-serif}.demo-note a{color:inherit}.demo-note button{font:inherit;color:inherit;background:none;border:1px solid currentColor;border-radius:4px;padding:6px 12px;cursor:pointer}
+/* app additions */
+body{padding-top:calc(env(safe-area-inset-top,0px) + 16px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 48px)}
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg)}
+.drop{border:2px dashed var(--line);border-radius:8px;padding:22px;text-align:center;display:grid;gap:10px;background:var(--surface)}
+.drop b{font:600 1.2rem var(--display)}
+.progress{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.progress span{display:block;height:100%;width:0;background:var(--accent);transition:width .4s}
+.warn{font-size:13px;color:var(--danger);margin:0}
+.keyrow{display:flex;gap:8px}
+.keyrow input{flex:1}
+</style>
+
+<style>
+/* Layout: reading-room index — filter rail on the left, a single column of quote slips, tabs for Library / Import / Prompt */
+/* Palette: Lostgirl — warm cream ground, white cards, espresso text, cyclamen for actions, dusty pink behind quotes, sage + terracotta as small accents */
+:root{
+  --bg:#FAF5ED; --surface:#FFFFFF; --ink:#5A443B; --muted:#86716A; --line:#EADFD3;
+  --accent:#C52D78; --accent-ink:#FFFFFF; --accent-soft:#F7E4EA; --quote-bg:#F8E8EC; --danger:#A8322F;
+  --p1:#A8B5A0; --p2:#C52D78; --p3:#DDA0AE; --p4:#8C6F64; --p5:#C77D63; --p6:#6F7E66;
+  --display:"Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --body:"DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#211A17; --surface:#2B221F; --ink:#F3E8DE; --muted:#BBA89C; --line:#45372F;
+  --accent:#E36AA6; --accent-ink:#211A17; --accent-soft:#45263A; --quote-bg:#3A2830; --danger:#E8837A;
+  --p1:#A8B5A0; --p2:#E36AA6; --p3:#DDA0AE; --p4:#C2A497; --p5:#D99479; --p6:#93A388; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#211A17; --surface:#2B221F; --ink:#F3E8DE; --muted:#BBA89C; --line:#45372F;
+  --accent:#E36AA6; --accent-ink:#211A17; --accent-soft:#45263A; --quote-bg:#3A2830; --danger:#E8837A;
+  --p1:#A8B5A0; --p2:#E36AA6; --p3:#DDA0AE; --p4:#C2A497; --p5:#D99479; --p6:#93A388; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--body);padding-inline:16px;padding-block:20px 48px}
+.wrap{max-width:1080px;margin:0 auto;display:grid;gap:20px}
+header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px}
+h1{font:600 clamp(1.6rem,4vw,2.2rem)/1.1 var(--display);margin:0;text-wrap:balance;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:4px 0 0}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tab{appearance:none;border:0;background:none;color:var(--muted);font:500 14px var(--body);padding:10px 14px;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.tab[aria-selected="true"]{color:var(--ink);border-color:var(--accent)}
+.tab:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.grid{display:grid;grid-template-columns:240px minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+aside{display:grid;gap:18px;position:sticky;top:env(safe-area-inset-top,0px)}
+@media (max-width:760px){aside{position:static}}
+.label{font:500 11px var(--body);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 6px}
+input[type=search],input[type=text],input[type=number],select,textarea{width:100%;font:14px var(--body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+textarea{resize:vertical;min-height:70px}
+.pillars{display:grid;gap:2px}
+.pf{display:flex;justify-content:space-between;align-items:center;gap:8px;border:0;background:none;color:var(--ink);font:14px var(--body);padding:6px 8px;border-radius:6px;cursor:pointer;text-align:left}
+.pf:hover{background:var(--accent-soft)}
+.pf[aria-pressed="true"]{background:var(--accent-soft);font-weight:600}
+.pf .dot{width:8px;height:8px;border-radius:50%;flex:none;margin-right:8px}
+.pf .n{font:12px var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.pf span.t{display:flex;align-items:center;min-width:0}
+.btn{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:500 13px var(--body);padding:7px 12px;border-radius:6px;cursor:pointer}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.ghost{border-color:transparent;background:none;color:var(--muted);padding:6px 8px}
+.btn.ghost:hover{color:var(--ink)}
+.btn.danger{color:var(--danger)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.list{display:grid;gap:14px;min-width:0}
+.toolbar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;color:var(--muted);font-size:13px}
+.slip{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:18px 20px;display:grid;gap:10px;min-width:0}
+.slip .meta{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:13px;color:var(--muted)}
+.chip{display:inline-flex;align-items:center;gap:6px;font:500 11px var(--body);letter-spacing:.04em;text-transform:uppercase;padding:3px 9px;border-radius:99px;background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.chip::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--dot)}
+.ref{font:12px var(--mono)}
+blockquote{margin:0;font:400 1.25rem/1.45 var(--display);font-style:italic;text-wrap:pretty;background:var(--quote-bg);padding:14px 16px;border-radius:4px}
+blockquote.empty{font:400 14px var(--body);color:var(--muted);font-style:normal;background:none;padding:0}
+.book{font-weight:600;color:var(--ink)}
+.hook{font-weight:600}
+details{border-top:1px solid var(--line);padding-top:8px}
+summary{cursor:pointer;font:500 13px var(--body);color:var(--muted)}
+dl.idea{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;margin:10px 0 0}
+dl.idea dt{font:600 12px var(--mono);color:var(--accent)}
+dl.idea dd{margin:0}
+.actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between}
+.actions select{width:auto;padding:5px 8px;font-size:13px}
+.example-tag{font:500 11px var(--body);text-transform:uppercase;letter-spacing:.08em;color:var(--accent)}
+.empty-state{border:1px dashed var(--line);border-radius:4px;padding:20px;display:grid;gap:12px;color:var(--muted)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:20px;display:grid;gap:14px;max-width:820px}
+.panel h2{font:600 1.3rem var(--display);margin:0}
+.panel p{margin:0;max-width:65ch}
+pre.prompt{white-space:pre-wrap;font:13px/1.55 var(--mono);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:14px;margin:0;max-height:480px;overflow:auto}
+.note{font-size:13px;color:var(--muted)}
+.status{font-size:13px;min-height:1.2em}
+.status.err{color:var(--danger)}
+ol.steps{margin:0;padding-left:20px;display:grid;gap:6px;max-width:65ch}
+dialog{border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);padding:0;width:min(640px,calc(100vw - 32px))}
+dialog::backdrop{background:rgba(0,0,0,.35)}
+dialog form{display:grid;gap:12px;padding:20px;max-height:85vh;overflow:auto}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:520px){.two{grid-template-columns:1fr}}
+.field{display:grid;gap:4px}
+.field label{font:500 12px var(--body);color:var(--muted)}
+.confirm{font-size:13px;color:var(--danger)}
+.mode{font-size:12px;color:var(--muted)}
+.pq{font-size:13px;color:var(--muted);margin:8px 0 0;padding:8px 10px;border-left:2px solid var(--accent-soft)}
+.pq i{color:var(--ink)}
+.claim{font:500 11px var(--body);padding:2px 8px;border-radius:99px;background:var(--accent-soft);color:var(--ink)}
+.caveat{margin:4px 0 0;font-size:13px;color:var(--muted)}
+.caveat b{color:var(--ink);font-weight:600}
+.pkey{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.pk{border:1px solid var(--line);border-radius:4px;padding:10px 12px;display:grid;gap:4px;background:var(--bg)}
+.pk .pkn{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:14px}
+.pk .pkn span:first-child{display:flex;align-items:center;gap:8px}
+.pk .pkn .dot{width:8px;height:8px;border-radius:50%}
+.pk p{margin:0;font-size:12.5px;color:var(--muted)}
+.pk.zero{opacity:.65}
+dialog.postdlg{width:min(760px,calc(100vw - 32px));padding:20px;max-height:88vh;overflow:auto}
+.panel h2{font:600 1.45rem/1.15 var(--display);margin:0}
+
+.weekly{display:grid;gap:20px;max-width:900px}
+.weekly .panel{max-width:none}
+.daychk{display:inline-flex;align-items:center;gap:6px;font-size:14px;padding:6px 10px;border:1px solid var(--line);border-radius:99px;background:var(--surface);cursor:pointer}
+.daychk input{accent-color:var(--accent)}
+.wlist{display:grid;gap:6px;margin-top:8px}
+.witem{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;padding:10px 12px;border:1px solid var(--line);border-radius:4px;background:var(--bg)}
+.witem input{margin-top:4px;accent-color:var(--accent)}
+.witem .wt{font-weight:600}
+.witem .wm{font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.md{font-size:14px;line-height:1.6;min-width:0}
+.md h1,.md h2,.md h3,.md h4{font-family:var(--display);margin:1.2em 0 .4em;line-height:1.25}
+.md h1{font-size:1.5rem}.md h2{font-size:1.3rem}.md h3{font-size:1.1rem}.md h4{font-size:1rem}
+.md p{margin:.5em 0;max-width:75ch}
+.md ul,.md ol{margin:.4em 0;padding-left:22px}
+.md code{font-family:var(--mono);font-size:12px;background:var(--bg);padding:1px 4px;border-radius:3px}
+.md .tbl{overflow-x:auto;margin:.6em 0;border:1px solid var(--line);border-radius:4px}
+.md table{border-collapse:collapse;font-size:13px;min-width:100%}
+.md th,.md td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.md th{background:var(--bg);font-weight:600}
+.swatch{display:inline-block;width:10px;height:10px;border-radius:2px;border:1px solid var(--line);vertical-align:middle;margin-right:3px}
+.copyblock{border:1px solid var(--line);border-radius:4px;margin:.6em 0;background:var(--surface)}
+.cbhead{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid var(--line);background:var(--quote-bg);font:600 12px var(--body);text-transform:uppercase;letter-spacing:.06em}
+.copyblock pre{margin:0;padding:12px;white-space:pre-wrap;font:14px/1.6 var(--body);color:var(--ink)}
+.md .storyhead{font-family:var(--display);font-size:1.15rem;margin-top:1.2em;color:var(--ink)}
+.md .posthead{font-family:var(--display);font-size:1.5rem;margin-top:1.6em;padding-top:.8em;border-top:2px solid var(--accent-soft)}
+.bookgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:16px;align-items:start}
+.sharehead{display:grid;gap:8px}
+.tkbar input[type=checkbox]{flex:none;width:auto;margin:0}
+.tkbar .daychk{white-space:nowrap;flex:none}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:99px;padding:3px;background:var(--surface);width:max-content;max-width:100%}
+.segb{appearance:none;border:0;background:none;color:var(--muted);font:500 14px var(--body);padding:7px 14px;border-radius:99px;cursor:pointer;white-space:nowrap}
+.segb[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.segb[aria-pressed="true"] .ref{color:inherit;opacity:.85}
+.sharegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px;align-items:start}
+.qcard{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:18px 20px;display:grid;gap:10px;min-width:0;position:relative}
+.qcard.saved{border-color:var(--accent)}
+.qcard .big{font:400 1.35rem/1.4 var(--display);font-style:italic;text-wrap:pretty;margin:0;background:var(--quote-bg);padding:14px 16px;border-radius:4px}
+.qcard .by{font-size:13px;color:var(--muted);margin:0}
+.qcard .by b{color:var(--ink);font-weight:600}
+.qcard .ihook{font:600 1.15rem/1.3 var(--display);margin:0;text-wrap:balance}
+.qcard p{margin:0}
+.qcard .try{font-size:14px;border-left:3px solid var(--p1);padding-left:10px}
+.star{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:99px;width:32px;height:32px;font-size:16px;line-height:1;cursor:pointer;flex:none}
+.star[aria-pressed="true"]{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+.qtop{display:flex;justify-content:space-between;gap:8px;align-items:start}
+[hidden]{display:none!important}
+.tkbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tkbar input{flex:1 1 240px;min-width:0;width:auto}
+.tkbar select{flex:0 1 190px;width:auto;min-width:0}
+.tkgroup{margin:18px 0 6px;font:600 1.15rem var(--display);display:flex;gap:8px;align-items:baseline}
+.tkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px}
+.tool{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:14px 16px;display:grid;gap:6px;align-content:start;min-width:0}
+.tool h4{margin:0;font:600 1rem var(--body)}
+.tool p{margin:0}
+.tool .when{font-size:13px;color:var(--muted)}
+.tool .src{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:8px;align-items:center}
+.agechip{background:var(--accent-soft);border-color:var(--p3)}
+.aud{font:500 10px var(--body);text-transform:uppercase;letter-spacing:.05em;padding:2px 7px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
+.bookcard{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:18px 20px;display:grid;gap:8px;min-width:0}
+.bookcard.compact{border-color:var(--p3);background:var(--quote-bg)}
+.bookcard h3{font:600 1.35rem/1.2 var(--display);margin:0;text-wrap:balance}
+.bookcard p{margin:0;max-width:70ch}
+.bookhead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:start}
+.blist{border-top:1px solid var(--line);padding-top:6px}
+.blist summary{cursor:pointer;font:600 13px var(--body)}
+.blist ul{margin:6px 0 2px;padding-left:20px;display:grid;gap:3px;font-size:14px}
+.planrow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);color:var(--ink)}
+@media (prefers-reduced-motion:no-preference){.slip{transition:border-color .15s}.slip:hover{border-color:var(--muted)}}
+</style>
+
+</head>
+<body>
+<p class="demo-note"><a href="../">All demos</a><span><b>Demo.</b> The books, authors and notes are invented. Your changes stay in this browser.</span><button type="button" id="demo-reset">Reset demo</button></p>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Life in Progress · Quote Bank</h1>
+      <p class="sub"><b>Read. Reflect. Understand. Grow.</b> No perfect routines. No quick fixes. Just thoughtful learning and small changes that matter.</p>
+    </div>
+    <span class="mode" id="mode">Loading…</span>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tab-library" aria-selected="true" data-view="library">Library</button>
+    <button class="tab" role="tab" id="tab-share" aria-selected="false" data-view="share">Share</button>
+    <button class="tab" role="tab" id="tab-books" aria-selected="false" data-view="books">Books</button>
+    <button class="tab" role="tab" id="tab-tools" aria-selected="false" data-view="tools">Toolkit</button>
+    <button class="tab" role="tab" id="tab-plan" aria-selected="false" data-view="plan">Book content plan</button>
+    <button class="tab" role="tab" id="tab-weekly" aria-selected="false" data-view="weekly">Weekly plan</button>
+  </nav>
+
+  <!-- LIBRARY -->
+  <section id="view-library" class="grid">
+    <aside>
+      <div>
+        <p class="label">Search</p>
+        <input type="search" id="q" placeholder="Words, book, author">
+      </div>
+      <div>
+        <p class="label">Pillar</p>
+        <div class="pillars" id="pillars"></div>
+        <p class="pq" id="pillarNote"></p>
+      </div>
+      <div>
+        <p class="label">Theme</p>
+        <select id="themeFilter"><option value="">All themes</option></select>
+      </div>
+      <div>
+        <p class="label">Book</p>
+        <select id="bookFilter"><option value="">All books</option></select>
+      </div>
+      <div>
+        <p class="label">Status</p>
+        <select id="statusFilter">
+          <option value="">Any status</option><option>Idea</option><option>Planned</option><option>Drafted</option><option>Posted</option>
+        </select>
+      </div>
+      <div class="row">
+        <button class="btn primary" id="addBtn">Add entry</button>
+        <button class="btn" id="exportBtn">Copy all as JSON</button>
+      </div>
+      <p class="status" id="libStatus" aria-live="polite"></p>
+    </aside>
+    <div class="list">
+      <div class="toolbar"><span id="count"></span><span id="sortNote">Newest first</span></div>
+      <div id="cards" class="list"></div>
+    </div>
+  </section>
+
+  <!-- SHARE -->
+  <section id="view-share" hidden>
+    <div class="sharehead">
+      <div class="seg" role="group" aria-label="What to show">
+        <button class="segb" id="sh-q" aria-pressed="true" data-sh="quotes">Exact quotes <span class="ref" id="sh-qn"></span></button>
+        <button class="segb" id="sh-i" aria-pressed="false" data-sh="ideas">Ideas to share <span class="ref" id="sh-in"></span></button>
+      </div>
+      <p class="note" id="sh-intro"></p>
+    </div>
+    <div class="tkbar" style="margin-top:12px">
+      <input type="search" id="shq" placeholder="Search words, topics, books">
+      <select id="shbook"><option value="">All books</option></select>
+      <select id="shpillar"><option value="">All pillars</option></select>
+      <label class="daychk"><input type="checkbox" id="shsaved"> Saved only</label>
+      <label class="daychk"><input type="checkbox" id="shfresh"> Not posted yet</label>
+      <button class="btn" id="shcopy">Copy shown</button>
+    </div>
+    <div class="toolbar" style="margin:10px 0"><span id="shcount"></span><span>Tap ☆ to save a favourite for your next posts</span></div>
+    <p class="status" id="shstatus" aria-live="polite"></p>
+    <div id="shlist" class="sharegrid"></div>
+  </section>
+
+  <!-- BOOKS -->
+  <section id="view-books" hidden>
+    <div class="toolbar" style="margin-bottom:12px"><span id="booksCount"></span><span>Descriptions, main ideas and key frameworks, written in plain words</span></div>
+    <div id="bookCards" class="bookgrid"></div>
+  </section>
+
+  <!-- TOOLKIT -->
+  <section id="view-tools" hidden>
+    <div class="tkbar">
+      <input type="search" id="tkq" placeholder="Search tools, e.g. bedtime, tantrum, saying no">
+      <select id="tkcat"><option value="">All needs</option></select>
+      <select id="tkbook"><option value="">All books</option></select>
+      <select id="tkaud"><option value="">For anyone</option><option value="child">With a child</option><option value="adult">For me</option></select>
+      <select id="tkage" aria-label="Child's age"><option value="">Any age</option><option value="0-2">Age 0–2</option><option value="3-5">Age 3–5</option><option value="6-8">Age 6–8</option><option value="9-12">Age 9–12</option><option value="13-17">Age 13+</option><option value="parent">Parent tools</option></select>
+      <button class="btn" id="tkcopy">Copy shown</button>
+    </div>
+    <div class="toolbar" style="margin:10px 0"><span id="tkcount"></span><span>Every tool, technique and checklist from the books, in plain words. Credit the book when you share one.</span></div>
+    <p class="status" id="tkstatus" aria-live="polite"></p>
+    <div id="tklist"></div>
+  </section>
+
+  <!-- BOOK CONTENT PLAN -->
+  <section id="view-plan" hidden>
+    <div class="weekly">
+      <div class="panel">
+        <h2>Content plan from one book</h2>
+        <p>Builds a complete, source-grounded plan for one book in the Life in Progress style, book overview and source-coverage note, content map, pillar allocation, carousel posts in publication order, reflection prompts and experiments, Canva guidance and a fact-check and copyright checklist. It works from your notes, verified quotes and tools for that book.</p>
+        <p class="note"><b>Build posts now</b> writes the posts instantly from your notes, in the brand voice and pillar colours, with verified quotes only. You can also build one post at a time with <b>Build post</b> in the Library and Share tabs.</p>
+        <div class="two">
+          <div class="field"><label for="b-book">Book</label><select id="b-book"></select></div>
+          <div class="field"><label for="b-source">Source material</label><select id="b-source"><option value="notes">My notes in this Quote Bank</option></select></div>
+        </div>
+        <div class="pkey" id="b-pillars"></div>
+        <p class="note" id="b-cover"></p>
+        <div class="field"><label for="b-aud">Primary audience</label><input type="text" id="b-aud" value="Thoughtful adults who love books, psychology and relationships, including parents of young children"></div>
+        <div class="two">
+          <div class="field"><label for="b-n">Number of posts</label><input type="number" id="b-n" min="1" max="10" value="6"></div>
+          <div class="field"><label for="b-format">Content type</label><select id="b-format"><option>Instagram carousels (six slides each)</option><option>Mix of six-slide carousels and single posts</option></select></div>
+        </div>
+        <label class="daychk"><input type="checkbox" id="b-review"> Add a spoiler-free book review (Step 6)</label>
+        <div class="field" id="b-reactfield" hidden><label for="b-react">My own reaction to the book (optional — without it, the review leaves a placeholder for you)</label><textarea id="b-react" rows="3" placeholder="What stayed with you, what you questioned, who you'd give it to"></textarea></div>
+        <div class="row">
+          <button class="btn primary" id="b-instant">Build posts now</button>
+        </div>
+        <p class="status" id="b-status" aria-live="polite"></p>
+      </div>
+      <div class="panel" id="b-outpanel" hidden>
+        <div class="row" style="justify-content:space-between">
+          <h2 id="b-outtitle">Plan</h2>
+          <div class="row">
+            <button class="btn" id="b-copyplan">Copy plan</button>
+            <button class="btn primary" id="b-mark" hidden>Mark used entries as Planned</button>
+          </div>
+        </div>
+        <p class="note" id="b-outnote"></p>
+        <div class="md" id="b-out"></div>
+      </div>
+      <div class="panel">
+        <h2>Saved book plans</h2>
+        <div id="b-plans" class="note">No book plans saved yet.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WEEKLY PLAN -->
+  <section id="view-weekly" hidden>
+    <div class="weekly">
+      <div class="panel">
+        <h2>Plan next week</h2>
+        <p>Pick the week and posting days, check the shortlisted entries, then build a sample plan. Entries used in a plan are marked <b>Planned</b>, so next week starts with fresh ones.</p>
+        <div class="two">
+          <div class="field"><label for="w-start">Week starting (Monday)</label><input type="date" id="w-start"></div>
+          <div class="field"><label for="w-count">Entries to shortlist</label><input type="number" id="w-count" min="3" max="30" value="12"></div>
+        </div>
+        <div class="field">
+          <span class="label" style="margin:0">Posting days</span>
+          <div class="row" id="w-days">
+            <label class="daychk"><input type="checkbox" class="w-day" value="0" checked> Mon</label>
+            <label class="daychk"><input type="checkbox" class="w-day" value="1"> Tue</label>
+            <label class="daychk"><input type="checkbox" class="w-day" value="2" checked> Wed</label>
+            <label class="daychk"><input type="checkbox" class="w-day" value="3"> Thu</label>
+            <label class="daychk"><input type="checkbox" class="w-day" value="4" checked> Fri</label>
+            <label class="daychk"><input type="checkbox" class="w-day" value="5"> Sat</label>
+            <label class="daychk"><input type="checkbox" class="w-day" value="6"> Sun</label>
+          </div>
+        </div>
+        <div class="two">
+          <select id="w-mode" hidden><option value="posts">posts</option></select>
+          <div class="field"><label for="w-format">Post format</label><select id="w-format"><option>Mix</option><option>Single posts</option><option>Carousels</option></select></div>
+        </div>
+        <div class="field"><label for="w-book">Book of the week</label><select id="w-book"><option value="">Mix of all books</option></select><span class="note" id="w-booknote"></span></div>
+        <div class="field" id="w-seriesfield"><label for="w-series">Series already in use (one per line; kept the same from week to week)</label><textarea id="w-series" rows="3" placeholder="e.g. A Line Worth Keeping&#10;One Idea, One Experiment&#10;A Question to Sit With"></textarea></div>
+        <div class="field"><label for="w-prio">Priorities this week (optional)</label><input type="text" id="w-prio" placeholder="e.g. focus on screens; launch of the reading notes sheet"></div>
+        <div>
+          <div class="row" style="justify-content:space-between"><span class="label" style="margin:0" id="w-pickcount">Shortlist</span><button class="btn ghost" id="w-repick">Pick different entries</button></div>
+          <div id="w-list" class="wlist"></div>
+        </div>
+        <div class="row">
+          <button class="btn primary" id="w-generate">Build a sample plan</button>
+          <button class="btn" id="w-stop" hidden>Stop</button>
+        </div>
+        <p class="status" id="w-status" aria-live="polite"></p>
+      </div>
+      <div class="panel" id="w-outpanel" hidden>
+        <div class="row" style="justify-content:space-between">
+          <h2 id="w-outtitle">Plan</h2>
+          <div class="row">
+            <button class="btn" id="w-copyplan">Copy plan</button>
+            <button class="btn primary" id="w-mark" hidden>Mark used entries as Planned</button>
+          </div>
+        </div>
+        <p class="note" id="w-outnote"></p>
+        <div class="md" id="w-out"></div>
+      </div>
+      <div class="panel">
+        <h2>Saved plans</h2>
+        <div id="w-plans" class="note">No plans saved yet.</div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<dialog id="postdlg" class="postdlg">
+  <div class="row" style="justify-content:space-between;align-items:start">
+    <h2 style="font:600 1.3rem var(--display);margin:0" id="postdlg-title">Post</h2>
+    <div class="row"><button class="btn" id="postdlg-copy">Copy whole post</button><button class="btn ghost" id="postdlg-close">Close</button></div>
+  </div>
+  <p class="status" id="postdlg-status" aria-live="polite"></p>
+  <div class="md" id="postdlg-body"></div>
+</dialog>
+
+<dialog id="editor">
+  <form id="editForm" method="dialog">
+    <h2 style="font:600 1.2rem var(--display);margin:0" id="editTitle">Add entry</h2>
+    <div class="two">
+      <div class="field"><label for="f-book">Book</label><input type="text" id="f-book" required></div>
+      <div class="field"><label for="f-author">Author</label><input type="text" id="f-author"></div>
+    </div>
+    <div class="two">
+      <div class="field"><label for="f-page">Page or chapter</label><input type="text" id="f-page"></div>
+      <div class="field"><label for="f-pillar">Pillar</label><select id="f-pillar"></select></div>
+    </div>
+    <div class="field"><label for="f-quote">Quote (exact words from the book, short)</label><textarea id="f-quote" rows="2"></textarea></div>
+    <div class="field"><label for="f-quote_by">Quote by (leave empty if it's the author)</label><input type="text" id="f-quote_by"></div>
+    <div class="field"><label for="f-insight">I — Insight</label><textarea id="f-insight" rows="2"></textarea></div>
+    <div class="field"><label for="f-discover">D — Discover</label><textarea id="f-discover" rows="2"></textarea></div>
+    <div class="field"><label for="f-example">E — Example</label><textarea id="f-example" rows="2"></textarea></div>
+    <div class="field"><label for="f-action">A — Action</label><textarea id="f-action" rows="2"></textarea></div>
+    <div class="field"><label for="f-hook">Post hook</label><input type="text" id="f-hook"></div>
+    <div class="field"><label for="f-question">Thoughtful question (open, not leading)</label><input type="text" id="f-question"></div>
+    <div class="field"><label for="f-caveat">Caveat or limitation (what the book doesn't establish)</label><textarea id="f-caveat" rows="2"></textarea></div>
+    <div class="row" style="justify-content:flex-end">
+      <button class="btn" type="button" id="cancelEdit">Cancel</button>
+      <button class="btn primary" type="submit" id="saveEdit">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="js/seed.js"></script>
+<script src="js/localdb.js"></script>
+<script src="js/demo.js"></script>
+<script>
+const PILLARS = [
+  {name:"Stories That Stay", c:"--p3", tag:"#storiesthatstay", q:"Did this book stay with me after I turned the last page?", d:"Fiction, historical fiction, fantasy romance, character and story analysis, and book reviews."},
+  {name:"What I Learned", c:"--p1", tag:"#whatilearned", q:"What do I understand differently now?", d:"Nonfiction, psychology, research-informed ideas, and new perspectives."},
+  {name:"Ideas for Real Life", c:"--p5", tag:"#ideasforreallife", q:"What is one small thing I could do differently after reading this?", d:"Practical applications to communication, relationships, personal growth, and everyday challenges."},
+  {name:"Little Books, Big Conversations", c:"--p2", tag:"#littlebooksbigconversations", q:"What conversation could this book open with a child?", d:"Children's books, emotions, development, and meaningful conversations with children."},
+  {name:"Pause & Reflect", c:"--p6", tag:"#pauseandreflect", q:"What is worth taking with me into everyday life?", d:"Reflection prompts, journaling, quotes with context, and small experiments."}
+];
+const THEMES = ["Living Intentionally","Connection Before Correction","Understanding Growing Minds","Growing Up in a Digital World","Books Into Practice","The Woman Behind the Mother"];
+const ENTRY_TYPES = ["main idea","practical","script","exercise","routine","stage","mistake","finding","question"];
+const CHILD_THEMES = ["Connection Before Correction","Understanding Growing Minds","Growing Up in a Digital World"];
+function entryType(it){ return (it.tags||[]).map(t=>String(t).toLowerCase()).find(t=>ENTRY_TYPES.includes(t)) || "main idea"; }
+function matchTheme(s){ const n = String(s||"").toLowerCase().replace(/[^a-z]/g,""); return THEMES.find(t=>t.toLowerCase().replace(/[^a-z]/g,"")===n) || ""; }
+function themeOf(it){ return matchTheme(it.theme) || matchTheme(it.pillar); }
+function suggestPillar(type, theme){
+  if(type==="exercise" || type==="question") return "Pause & Reflect";
+  if(type==="stage") return "Little Books, Big Conversations";
+  if(type==="script") return CHILD_THEMES.includes(theme) ? "Little Books, Big Conversations" : "Ideas for Real Life";
+  if(type==="practical" || type==="routine") return "Ideas for Real Life";
+  return "What I Learned";
+}
+function lipOf(it){ return PILLARS.some(p=>p.name===it.pillar) ? it.pillar : suggestPillar(entryType(it), themeOf(it)); }
+function claimOf(it){
+  const e = String(it.evidence||"").toLowerCase(); if(!e) return "";
+  if(/opinion|debated|personal|synthesis|teaching|thich|buddhist/.test(e)) return "Author's view";
+  if(/research|science|neuro|stud|anthropolog|history|reporting|guideline|programme|theory/.test(e)) return "Research the author cites";
+  return "Author's professional experience";
+}
+function caveatOf(it){
+  if(it.caveat && !/^none\.?$/i.test(it.caveat.trim())) return it.caveat;
+  const c = claimOf(it);
+  let t = c==="Author's view" ? "This is the author's view, not established consensus — present it as their perspective."
+    : c==="Research the author cites" ? "The author cites research here; check the original studies before stating it as fact, and remember findings describe groups, not every person."
+    : c ? "Drawn from the author's clinical or professional experience rather than controlled studies; it may not fit every family." : "";
+  const hay = [themeOf(it),(it.tags||[]).join(" "),it.insight].join(" ").toLowerCase();
+  return t;
+}
+function questionOf(it){ return it.question || pillarOf(lipOf(it)).q; }
+const $ = s => document.querySelector(s);
+const state = {books:[], tools:[], items:[], pillar:"", theme:"", q:"", book:"", status:"", confirmId:null, editId:null, pending:null};
+let col = null, db = null, localMode = false;
+
+const EXAMPLE = {
+  id:"example", book:"Example entry", author:"Life in Progress", page:"—", pillar:"Ideas for Real Life", theme:"Connection Before Correction", tags:["practical"],
+  quote:"", insight:"Connection can make difficult moments easier.",
+  discover:"A child's behavior may be communicating an unmet need.",
+  example:"A child refuses to leave the park when it's time to go.",
+  action:"Give a predictable warning, use a calm voice, and offer two acceptable choices.",
+  hook:"Transitions got easier when I stopped rushing them.", status:"Idea", evidence:"", question:"What might a hard moment be telling you?"
+};
+
+function pillarOf(name){return PILLARS.find(p=>p.name===name)||PILLARS[1]}
+function norm(s){return String(s||"").toLowerCase().replace(/[^a-z]/g,"")}
+function matchPillar(s){
+  const n = norm(s); if(!n) return "";
+  return (PILLARS.find(p=>norm(p.name)===n) || PILLARS.find(p=>norm(p.name).includes(n) || n.includes(norm(p.name))) || {name:""}).name;
+}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+/* ---------- storage ---------- */
+async function boot(){
+  try{ db = await window.claude?.use?.("db"); }catch(e){ db = null; }
+  if(db){
+    col = db.collection("quotes");
+    $("#mode").textContent = "Demo · invented data";
+    col.orderBy("createdAt","desc").onSnapshot(snap=>{
+      state.items = snap.docs.map(d=>({id:d.id, ...d.data()}));
+      render();
+    }, err=>{ setStatus("#libStatus","Live updates stopped. Reload the page to reconnect.",true); });
+    db.collection("books").onSnapshot(snap=>{ state.books = snap.docs.map(d=>({id:d.id, ...d.data()})); renderBooks2(); render(); }, ()=>{});
+    db.collection("tools").onSnapshot(snap=>{ state.tools = snap.docs.map(d=>({id:d.id, ...d.data()})); renderTools(); }, ()=>{});
+    db.collection("meta").onSnapshot(snap=>{ const m = snap.docs.find(d=>d.id==="toolAges"); state.toolAges = m ? (m.data().ages||{}) : {}; renderTools(); }, ()=>{});
+    startPlans(); startBookPlans();
+  } else {
+    localMode = true;
+    try{ state.items = JSON.parse(localStorage.getItem("qb-items")||"[]"); }catch(e){ state.items = []; }
+    $("#mode").textContent = "Saved in this browser only";
+    render();
+    startPlans(); startBookPlans();
+  }
+}
+function saveLocal(){ try{ localStorage.setItem("qb-items", JSON.stringify(state.items)); }catch(e){} }
+async function putItem(id, data){
+  if(localMode){
+    const i = state.items.findIndex(x=>x.id===id);
+    if(i>=0) state.items[i] = {...state.items[i], ...data}; else state.items.unshift({id, ...data});
+    saveLocal(); render(); return;
+  }
+  await col.doc(id).set(data);
+}
+async function patchItem(id, data){
+  if(localMode){ return putItem(id, data); }
+  await col.doc(id).update(data);
+}
+async function removeItem(id){
+  if(localMode){ state.items = state.items.filter(x=>x.id!==id); saveLocal(); render(); return; }
+  await col.doc(id).delete();
+}
+function newId(){ return "q" + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+
+/* ---------- render ---------- */
+function filtered(){
+  const q = state.q.trim().toLowerCase();
+  return state.items.filter(it=>{
+    if(state.pillar && lipOf(it)!==state.pillar) return false;
+    if(state.theme && themeOf(it)!==state.theme) return false;
+    if(state.book && it.book!==state.book) return false;
+    if(state.status && (it.status||"Idea")!==state.status) return false;
+    if(q){
+      const hay = [it.book,it.author,it.quote,it.insight,it.discover,it.example,it.action,it.hook,it.question,it.caveat,themeOf(it),(it.tags||[]).join(" ")].join(" ").toLowerCase();
+      if(!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+function renderPillars(){
+  const counts = {}; state.items.forEach(i=>{ const k=lipOf(i); counts[k]=(counts[k]||0)+1; });
+  const all = `<button class="pf" aria-pressed="${!state.pillar}" data-p=""><span class="t">All pillars</span><span class="n">${state.items.length}</span></button>`;
+  $("#pillars").innerHTML = all + PILLARS.map(p=>`<button class="pf" aria-pressed="${state.pillar===p.name}" data-p="${esc(p.name)}" title="${esc(p.q)}"><span class="t"><span class="dot" style="background:var(${p.c})"></span>${esc(p.name)}</span><span class="n">${counts[p.name]||0}</span></button>`).join("");
+  const sp = state.pillar && pillarOf(state.pillar);
+  $("#pillarNote").innerHTML = sp ? `<i>${esc(sp.q)}</i><br>${esc(sp.d)}${state.pillar==="Stories That Stay"?" Your library has no fiction yet.":""}` : "Five Life in Progress pillars. Pick one to see its signature question.";
+  const tf = $("#themeFilter"), tc = {}; state.items.forEach(i=>{ const t=themeOf(i); if(t) tc[t]=(tc[t]||0)+1; });
+  tf.innerHTML = `<option value="">All themes</option>` + THEMES.map(t=>`<option value="${esc(t)}" ${state.theme===t?"selected":""}>${esc(t)} (${tc[t]||0})</option>`).join("");
+}
+function renderBooks(){
+  const books = [...new Set(state.items.map(i=>i.book).filter(Boolean))].sort();
+  const sel = $("#bookFilter"), cur = state.book;
+  sel.innerHTML = `<option value="">All books (${books.length})</option>` + books.map(b=>`<option ${b===cur?"selected":""}>${esc(b)}</option>`).join("");
+}
+function card(it, isExample){
+  const p = pillarOf(lipOf(it)), th = themeOf(it), cl = claimOf(it), cv = caveatOf(it);
+  const quote = it.quote
+    ? `<figure style="margin:0;display:grid;gap:6px"><blockquote>“${esc(it.quote)}”</blockquote><figcaption class="note">— ${esc(it.quote_by||it.author||"Unknown")}, <i>${esc(it.book)}</i>${it.page?`, ${esc(it.page)}`:""}</figcaption></figure>`
+    : `<blockquote class="empty">No quote yet — idea only.</blockquote>`;
+  const confirm = state.confirmId===it.id
+    ? `<span class="confirm">Delete this entry?</span><button class="btn danger" data-act="del-yes" data-id="${it.id}">Delete</button><button class="btn ghost" data-act="del-no">Keep</button>`
+    : `<button class="btn ghost" data-act="edit" data-id="${it.id}">Edit</button><button class="btn ghost" data-act="del" data-id="${it.id}">Delete</button>`;
+  return `<article class="slip">
+    ${isExample?`<span class="example-tag">Example — shows how an entry looks</span>`:""}
+    <div class="meta">
+      <span class="chip" style="--dot:var(${p.c})" title="${esc(p.q)}">${esc(p.name)}</span>
+      <span><span class="book">${esc(it.book)}</span>${it.author?` · ${esc(it.author)}`:""}</span>
+      ${it.page?`<span class="ref">${esc(it.page)}</span>`:""}
+      ${cl?`<span class="claim" title="${esc(it.evidence)}">${esc(cl)}</span>`:""}
+      ${th?`<span class="ref">${esc(th)}</span>`:""}
+    </div>
+    ${quote}
+    ${it.hook?`<p class="hook" style="margin:0">${esc(it.hook)}</p>`:""}
+    ${it.copyCheck?`<p class="warn">${esc(it.copyCheck)}</p>`:""}
+    <details ${isExample?"open":""}><summary>IDEA note</summary>
+      <dl class="idea">
+        <dt>I</dt><dd>${esc(it.insight)||"—"}</dd>
+        <dt>D</dt><dd>${esc(it.discover)||"—"}</dd>
+        <dt>E</dt><dd>${esc(it.example)||"—"}</dd>
+        <dt>A</dt><dd>${esc(it.action)||"—"}</dd>
+        <dt>Q</dt><dd>${esc(questionOf(it))}${it.question?"":` <span class="ref">(pillar question)</span>`}</dd>
+      </dl>
+      ${cv?`<p class="caveat"><b>Caveat${it.caveat?"":" (from the evidence type)"}:</b> ${esc(cv)}</p>`:""}
+    </details>
+    ${isExample?"":`<div class="actions">
+      <div class="row">
+        <button class="btn primary" data-buildpost="${it.id}">Build post</button>
+        <button class="btn" data-act="caption" data-id="${it.id}">Copy caption</button>
+        <button class="btn" data-act="card" data-id="${it.id}">Copy quote card</button>
+        <select aria-label="Status" data-act="status" data-id="${it.id}">
+          ${["Idea","Planned","Drafted","Posted"].map(s=>`<option ${ (it.status||"Idea")===s?"selected":""}>${s}</option>`).join("")}
+        </select>
+      </div>
+      <div class="row">${confirm}</div>
+    </div>`}
+  </article>`;
+}
+function bookProfile(title){ return state.books.find(b => b.title === title); }
+function bookCardHTML(b, compact){
+  const count = state.items.filter(i=>i.book===b.title).length;
+  const unused = state.items.filter(i=>i.book===b.title && (i.status||"Idea")==="Idea").length;
+  const ideas = (b.mainIdeas||[]).map(x=>`<li>${esc(x)}</li>`).join("");
+  const lists = (b.lists||[]).map(l=>`<details class="blist"><summary>${esc(l.name)} <span class="ref">${(l.items||[]).length}</span></summary><ul>${(l.items||[]).map(it=>`<li><b>${esc(it.label)}</b>${it.note?` — ${esc(it.note)}`:""}</li>`).join("")}</ul></details>`).join("");
+  return `<article class="bookcard${compact?" compact":""}">
+    <div class="bookhead"><div><h3>${esc(b.title)}</h3><p class="note" style="margin:0">${esc(b.author)}${b.year?` · ${esc(b.year)}`:""} · ${count} entries${count?`, ${unused} unused`:""}</p></div>
+      <div class="row">${compact?"":`<button class="btn" data-bookentries="${esc(b.title)}">Show entries</button>`}<button class="btn ghost" data-bookcopy="${esc(b.id)}">Copy summary</button></div></div>
+    <p>${esc(b.description)}</p>
+    ${b.bestFor?`<p class="note"><b>Best for:</b> ${esc(b.bestFor)}</p>`:""}
+    <details class="blist" ${compact?"":"open"}><summary>Main ideas <span class="ref">${(b.mainIdeas||[]).length}</span></summary><ul>${ideas}</ul></details>
+    ${lists}
+  </article>`;
+}
+function renderBooks2(){
+  const el = $("#bookCards"); if(!el) return;
+  const books = [...state.books].sort((a,b)=>a.title.localeCompare(b.title));
+  $("#booksCount").textContent = `${books.length} book${books.length===1?"":"s"}`;
+  el.innerHTML = books.length ? books.map(b=>bookCardHTML(b,false)).join("") : `<div class="empty-state">Book profiles will appear here once they're added.</div>`;
+}
+function bookSummaryText(b){
+  const lines = [`${b.title} — ${b.author}${b.year?` (${b.year})`:""}`, "", b.description, ""];
+  if(b.bestFor) lines.push("Best for: " + b.bestFor, "");
+  lines.push("Main ideas:"); (b.mainIdeas||[]).forEach(x=>lines.push("• " + x));
+  (b.lists||[]).forEach(l=>{ lines.push("", l.name + ":"); (l.items||[]).forEach(it=>lines.push("• " + it.label + (it.note?` — ${it.note}`:""))); });
+  return lines.join("\n");
+}
+document.addEventListener("click", e=>{
+  const s = e.target.closest("[data-bookentries]");
+  if(s){ state.book = s.dataset.bookentries; showView("library"); render(); return; }
+  const c = e.target.closest("[data-bookcopy]");
+  if(c){ const b = state.books.find(x=>x.id===c.dataset.bookcopy); if(b) copyText(bookSummaryText(b), "#libStatus", "Book summary copied."); }
+});
+function refreshWeekly(){
+  if(typeof W === "undefined") return;
+  const live = new Set(state.items.map(i=>i.id));
+  W.picked = W.picked.filter(i => live.has(i.id)).map(i => state.items.find(x=>x.id===i.id));
+  if(!W.picked.length) repick(); else renderWeekly();
+}
+function render(){
+  renderPillars(); renderBooks(); if(typeof renderPlanTab==="function") renderPlanTab();
+  const list = filtered();
+  $("#count").textContent = state.items.length
+    ? `${list.length} of ${state.items.length} entries`
+    : "No entries yet";
+  if(!state.items.length){
+    $("#cards").innerHTML = `<div class="empty-state">
+      <p style="margin:0">The library is empty. Press Reset demo to bring the sample notes back.</p>
+    </div>` + card(EXAMPLE, true);
+    refreshWeekly();
+    return;
+  }
+  const prof = state.book ? bookProfile(state.book) : null;
+  $("#cards").innerHTML = (prof ? bookCardHTML(prof, true) : "") + (list.length ? list.map(i=>card(i,false)).join("") : `<div class="empty-state">Nothing matches these filters.</div>`);
+  refreshWeekly();
+}
+
+/* ---------- copy helpers ---------- */
+async function copyText(text, statusSel, okMsg){
+  try{ await navigator.clipboard.writeText(text); setStatus(statusSel, okMsg); }
+  catch(e){
+    const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select();
+    let ok=false; try{ ok = document.execCommand("copy"); }catch(_){}
+    ta.remove(); setStatus(statusSel, ok?okMsg:"Copy was blocked. Select the text and copy it manually.", !ok);
+  }
+}
+function setStatus(sel,msg,err){ const el=$(sel); el.textContent=msg; el.classList.toggle("err",!!err); clearTimeout(el._t); el._t=setTimeout(()=>{el.textContent=""},4000); }
+function caption(it){
+  const p = pillarOf(lipOf(it));
+  const lines = [];
+  if(it.hook) lines.push(it.hook, "");
+  if(it.quote) lines.push(`“${it.quote}”`, `— ${attribution(it)}`, "");
+  if(it.insight) lines.push(it.insight);
+  if(it.discover) lines.push(it.discover);
+  if(it.action) lines.push("", "One small thing to try: " + it.action);
+  if(it.question) lines.push("", it.question);
+  lines.push("", `Idea from ${it.book}${it.author?` by ${it.author}`:""}.`, "", `#lifeinprogress ${p.tag} #readreflectgrow`);
+  return lines.join("\n");
+}
+function attribution(it){
+  const by = it.quote_by || it.author || "";
+  const src = (it.quote_by && it.author && it.quote_by!==it.author) ? `${it.book} by ${it.author}` : it.book;
+  return `${by}${by?", ":""}${src}`;
+}
+function quoteCard(it){
+  return it.quote ? `“${it.quote}”\n— ${attribution(it)}${it.page?` (${it.page})`:""}` : `${it.insight}\n— an idea from ${it.book}${it.author?` by ${it.author}`:""}`;
+}
+
+/* ---------- events ---------- */
+document.addEventListener("click", async e=>{
+  const t = e.target.closest("button"); if(!t) return;
+  if(t.dataset.view || t.dataset.goto) return showView(t.dataset.view||t.dataset.goto);
+  if(t.dataset.p!==undefined && t.classList.contains("pf")){ state.pillar = t.dataset.p; return render(); }
+  const id = t.dataset.id, it = state.items.find(x=>x.id===id), act = t.dataset.act;
+  if(act==="caption") return copyText(caption(it), "#libStatus", "Caption copied.");
+  if(act==="card") return copyText(quoteCard(it), "#libStatus", "Quote card text copied.");
+  if(act==="del"){ state.confirmId=id; return render(); }
+  if(act==="del-no"){ state.confirmId=null; return render(); }
+  if(act==="del-yes"){ state.confirmId=null; try{ await removeItem(id); setStatus("#libStatus","Entry deleted."); }catch(err){ setStatus("#libStatus","Couldn't delete. Try again.",true); } return; }
+  if(act==="edit") return openEditor(it);
+});
+document.addEventListener("change", async e=>{
+  const t = e.target;
+  if(t.dataset.act==="status"){
+    try{ await patchItem(t.dataset.id,{status:t.value}); }catch(err){ setStatus("#libStatus","Couldn't save the status.",true); }
+  }
+});
+$("#q").addEventListener("input", e=>{ state.q=e.target.value; render(); });
+$("#bookFilter").addEventListener("change", e=>{ state.book=e.target.value; render(); });
+$("#statusFilter").addEventListener("change", e=>{ state.status=e.target.value; render(); });
+$("#themeFilter").addEventListener("change", e=>{ state.theme=e.target.value; render(); });
+$("#addBtn").addEventListener("click", ()=>openEditor(null));
+$("#exportBtn").addEventListener("click", ()=>{
+  const out = state.items.map(({id,createdAt,...rest})=>rest);
+  copyText(JSON.stringify(out,null,2), "#libStatus", `${out.length} entries copied as JSON.`);
+});
+
+function showView(v){
+  ["library","share","books","tools","plan","weekly"].forEach(n=>{
+    $("#view-"+n).hidden = n!==v;
+    $("#tab-"+n).setAttribute("aria-selected", n===v);
+  });
+  try{ sessionStorage.setItem("qb-view", v); }catch(e){}
+}
+
+/* ---------- editor ---------- */
+const F = ["book","author","page","pillar","quote","quote_by","insight","discover","example","action","hook","question","caveat"];
+$("#f-pillar").innerHTML = PILLARS.map(p=>`<option>${esc(p.name)}</option>`).join("");
+function openEditor(it){
+  state.editId = it ? it.id : null;
+  $("#editTitle").textContent = it ? "Edit entry" : "Add entry";
+  F.forEach(f=> $("#f-"+f).value = it ? (f==="pillar" ? lipOf(it) : (it[f]||"")) : (f==="pillar"?PILLARS[1].name:""));
+  try{ $("#editor").showModal(); }catch(e){ $("#editor").setAttribute("open",""); }
+}
+$("#cancelEdit").addEventListener("click", ()=>$("#editor").close());
+$("#editForm").addEventListener("submit", async e=>{
+  e.preventDefault();
+  const data = {}; F.forEach(f=>data[f]=$("#f-"+f).value.trim());
+  const prev = state.editId && state.items.find(x=>x.id===state.editId);
+  if(prev && themeOf(prev)) data.theme = themeOf(prev);
+  if(!data.book){ $("#f-book").focus(); return; }
+  try{
+    if(state.editId){ await patchItem(state.editId, data); }
+    else { await putItem(newId(), {...data, status:"Idea", tags:[], evidence:"", createdAt:Date.now()}); }
+    $("#editor").close(); setStatus("#libStatus", state.editId?"Entry updated.":"Entry added.");
+  }catch(err){ setStatus("#libStatus","Couldn't save. Check your connection and try again.",true); }
+});
+
+/* ---------- import ---------- */
+function cleanEntry(x){ return {
+    book:String(x.book).trim(), author:String(x.author||"").trim(), year:x.year||"", page:String(x.page||"").trim(),
+    theme:matchTheme(x.theme) || matchTheme(x.pillar),
+    pillar:matchPillar(x.pillar) || suggestPillar((Array.isArray(x.tags)?x.tags:[]).map(t=>String(t).toLowerCase()).find(t=>ENTRY_TYPES.includes(t))||"main idea", matchTheme(x.theme) || matchTheme(x.pillar)),
+    question:String(x.question||""), caveat:/^none\.?$/i.test(String(x.caveat||"").trim()) ? "" : String(x.caveat||""),
+    quote:String(x.quote||"").trim().replace(/^["“]|["”]$/g,""),
+    quote_by:String(x.quote_by||x.quoteBy||"").trim(),
+    insight:String(x.insight||""), discover:String(x.discover||""), example:String(x.example||""), action:String(x.action||""),
+    hook:String(x.hook||""), evidence:String(x.evidence||""), tags:Array.isArray(x.tags)?x.tags.filter(Boolean).map(String):[]
+}; }
+function matchCat(s){ const n=norm(s); return TOOL_CATS.find(c=>norm(c)===n) || TOOL_CATS.find(c=>n && (norm(c).includes(n)||n.includes(norm(c)))) || "Connection & attachment"; }
+function parseImport(raw){
+  let s = raw.trim().replace(/^```(?:json)?/i,"").replace(/```$/,"").trim();
+  const o = s.indexOf("{"), a = s.indexOf("[");
+  const isObj = o>=0 && (a<0 || o<a);
+  const start = isObj ? o : a, end = isObj ? s.lastIndexOf("}") : s.lastIndexOf("]");
+  if(start<0 || end<start) throw new Error("No JSON found. Paste the whole JSON block for one book.");
+  const data = JSON.parse(s.slice(start,end+1));
+  const out = {entries:[], errors:[], profile:null, tools:[]};
+  if(Array.isArray(data)){
+    out.errors = data.filter(x=>x && x.error).map(x=>x.error);
+    out.entries = data.filter(x=>x && !x.error && x.book).map(cleanEntry);
+    return out;
+  }
+  if(data.error){ out.errors=[data.error]; return out; }
+  const bk = data.book && typeof data.book==="object" ? data.book : null;
+  const title = String(bk?.title || (data.entries||[])[0]?.book || "").trim();
+  if(bk && title){
+    out.profile = { title, author:String(bk.author||"").trim(), year:bk.year||"", description:String(bk.description||""), bestFor:String(bk.bestFor||""),
+      mainIdeas:(bk.mainIdeas||[]).filter(Boolean).map(String),
+      lists:(bk.lists||[]).filter(l=>l && l.name).map(l=>({name:String(l.name), items:(l.items||[]).filter(i=>i && i.label).map(i=>({label:String(i.label), note:String(i.note||"")}))})) };
+  }
+  out.entries = (data.entries||[]).filter(x=>x && !x.error).map(x=>cleanEntry({...x, book:x.book||title, author:x.author||bk?.author}));
+  out.tools = (data.tools||[]).filter(t=>t && t.name).map(t=>({ book:title, name:String(t.name).trim(), cat:matchCat(t.category||t.cat),
+    aud:["child","adult","both"].includes(String(t.audience||t.aud).toLowerCase())?String(t.audience||t.aud).toLowerCase():"both",
+    when:String(t.when||""), how:String(t.how||""), page:String(t.page||"") }));
+  if(!title && (out.entries.length || out.tools.length)) throw new Error("The JSON has no book title. Check the \"book\" section was copied.");
+  return out;
+}
+function key(it){ return norm(it.book)+"|"+norm(it.quote||it.insight); }
+function toolKey(t){ return norm(t.book)+"|"+norm(t.name); }
+function slugify(s){ return String(s).toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,60) || ("book-"+Date.now()); }
+function mergeProfile(old, p){
+  if(!old) return p;
+  const ideas=[...(old.mainIdeas||[])]; (p.mainIdeas||[]).forEach(x=>{ if(!ideas.some(y=>norm(y)===norm(x))) ideas.push(x); });
+  const lists=(old.lists||[]).map(l=>({...l, items:[...(l.items||[])]}));
+  (p.lists||[]).forEach(l=>{ const m=lists.find(x=>norm(x.name)===norm(l.name)); if(!m) lists.push(l); else l.items.forEach(i=>{ if(!m.items.some(y=>norm(y.label)===norm(i.label))) m.items.push(i); }); });
+  return { title:old.title, author:p.author||old.author, year:p.year||old.year, description:p.description||old.description, bestFor:p.bestFor||old.bestFor, mainIdeas:ideas, lists };
+}
+/* ---------- prompt ---------- */
+const DAYNAMES = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+const W = { selected:new Set(), offset:0, plans:[], sample:null, ctl:null, current:null, picked:[] };
+function isoDate(d){ const z = new Date(d.getTime() - d.getTimezoneOffset()*60000); return z.toISOString().slice(0,10); }
+function nextMonday(){ const d = new Date(); const add = ((8 - d.getDay()) % 7) || 7; d.setDate(d.getDate() + add); return isoDate(d); }
+function weekDates(){
+  const start = new Date(($("#w-start").value || nextMonday()) + "T12:00:00");
+  return [...document.querySelectorAll(".w-day:checked")].map(x=>{
+    const i = +x.value; const d = new Date(start); d.setDate(d.getDate()+i);
+    return { date: isoDate(d), day: DAYNAMES[i] };
+  });
+}
+function weekEnd(){ const s = new Date(($("#w-start").value || nextMonday()) + "T12:00:00"); s.setDate(s.getDate()+6); return isoDate(s); }
+
+function autoPick(n){
+  const book = $("#w-book") ? $("#w-book").value : "";
+  const pool = state.items.filter(i => (i.status || "Idea") === "Idea" && (!book || i.book === book));
+  const groups = PILLARS.map(p => pool.filter(i => lipOf(i) === p.name)
+    .sort((a,b) => (b.quote?1:0) - (a.quote?1:0) || (a.createdAt||0) - (b.createdAt||0)));
+  const out = []; const skip = W.offset;
+  let round = 0;
+  while(out.length < n && groups.some(g => g.length > round + skip)){
+    for(const g of groups){
+      const it = g[round + skip];
+      if(it && out.length < n) out.push(it);
+    }
+    round++;
+  }
+  if(out.length < n && skip > 0){ W.offset = 0; return autoPick(n); }
+  return out;
+}
+function repick(){
+  const n = Math.max(3, Math.min(30, +$("#w-count").value || 12));
+  W.picked = autoPick(n);
+  W.selected = new Set(W.picked.map(i=>i.id));
+  renderWeekly();
+}
+function renderBookOptions(){
+  const sel = $("#w-book"); if(!sel) return;
+  const cur = sel.value;
+  const books = {};
+  state.items.forEach(i => { if(!i.book) return; books[i.book] = books[i.book] || {total:0, unused:0}; books[i.book].total++; if((i.status||"Idea")==="Idea") books[i.book].unused++; });
+  sel.innerHTML = `<option value="">Mix of all books</option>` + Object.keys(books).sort().map(b => `<option value="${esc(b)}" ${b===cur?"selected":""}>${esc(b)} (${books[b].unused} unused)</option>`).join("");
+  const info = cur && books[cur];
+  $("#w-booknote").textContent = cur ? (info && info.unused < 6 ? "Few unused entries left in this book. The plan will lean on the introduction post and reflection Stories." : "The whole week will feature this book.") : "";
+}
+function renderWeekly(){
+  renderBookOptions();
+  const available = state.items.filter(i => (i.status || "Idea") === "Idea").length;
+  $("#w-pickcount").textContent = `Shortlist · ${W.selected.size} selected · ${available} unused entries in the bank`;
+  if(!W.picked.length){
+    $("#w-list").innerHTML = `<p class="note">${state.items.length ? "No unused entries left. Change some entries back to Idea in the Library, or import more books." : "The library is empty. Import a book first."}</p>`;
+    return;
+  }
+  $("#w-list").innerHTML = W.picked.map(it => {
+    const p = pillarOf(lipOf(it));
+    return `<label class="witem"><input type="checkbox" data-wid="${it.id}" ${W.selected.has(it.id)?"checked":""}>
+      <span><span class="wt">${esc(it.hook || it.insight)}</span>
+      <span class="wm"><span class="chip" style="--dot:var(${p.c})">${esc(p.name)}</span><span>${esc(it.book)}</span>${it.quote?`<span>“quote”</span>`:`<span>idea</span>`}<span class="ref">${esc((it.tags||[])[0]||"")}</span></span></span></label>`;
+  }).join("");
+}
+$("#w-list").addEventListener("change", e=>{
+  const id = e.target.dataset.wid; if(!id) return;
+  e.target.checked ? W.selected.add(id) : W.selected.delete(id);
+  renderWeekly();
+});
+$("#w-repick").addEventListener("click", ()=>{ W.offset++; repick(); });
+$("#w-count").addEventListener("change", ()=>{ W.offset = 0; repick(); });
+$("#w-book").addEventListener("change", ()=>{ W.offset = 0; repick(); });
+
+function weekAll(){
+  const start = new Date(($("#w-start").value || nextMonday()) + "T12:00:00");
+  return DAYNAMES.map((day,i)=>{ const d = new Date(start); d.setDate(d.getDate()+i); return { date: isoDate(d), day }; });
+}
+function buildWeeklyPrompt(){ return { demo:"week", ids:[...W.selected], dates:weekDates() }; }
+function idsUsed(text){
+  const cut = text.search(/^\s*(#+\s*)?(\*\*)?G[\.\):\s—-]/m);
+  const main = cut > 0 ? text.slice(0, cut) : text;
+  return [...W.selected].filter(id => main.includes(id));
+}
+
+function mdInline(s){
+  return esc(s)
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/(#[0-9A-Fa-f]{6})\b/g, '<span class="swatch" style="background:$1"></span>$1');
+}
+function mdToHtml(md){
+  const lines = md.replace(/\r/g,"").split("\n"); let html = ""; let i = 0;
+  while(i < lines.length){
+    const l = lines[i];
+    if(/^\s*\|/.test(l)){
+      const rows = []; while(i < lines.length && /^\s*\|/.test(lines[i])) rows.push(lines[i++]);
+      const cells = r => r.trim().replace(/^\||\|$/g,"").split("|").map(c=>c.trim());
+      const body = rows.filter(r => !/^\s*\|?[\s:\-|]+\|?\s*$/.test(r));
+      const [head, ...rest] = body;
+      html += `<div class="tbl"><table><thead><tr>${cells(head).map(c=>`<th>${mdInline(c)}</th>`).join("")}</tr></thead><tbody>${rest.map(r=>`<tr>${cells(r).map(c=>`<td>${mdInline(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+      continue;
+    }
+    const fence = l.match(/^\s*```\s*([\w-]*)/);
+    if(fence){
+      const label = fence[1] || "text"; const buf = []; i++;
+      while(i < lines.length && !/^\s*```/.test(lines[i])) buf.push(lines[i++]);
+      i++;
+      const names = {"on-image":"Text on image","image-prompt":"Image prompt","caption":"Caption","hashtags":"Hashtags","slides":"Slides","alt-text":"Alt text","stories":"Stories"};
+      html += `<div class="copyblock"><div class="cbhead"><span>${esc(names[label]||label)}</span><button class="btn" data-copyblock>Copy</button></div><pre>${esc(buf.join("\n"))}</pre></div>`;
+      continue;
+    }
+    if(/^\s*\**STORIES\s+[—-]/.test(l)){ html += `<h3 class="storyhead">${mdInline(l.replace(/\*\*/g,"").trim())}</h3>`; i++; continue; }
+    if(/^\s*\**POST \d+/.test(l)){ html += `<h2 class="posthead">${mdInline(l.replace(/\*\*/g,"").trim())}</h2>`; i++; continue; }
+    const h = l.match(/^(#{1,4})\s+(.*)/);
+    if(h){ html += `<h${h[1].length+1}>${mdInline(h[2])}</h${h[1].length+1}>`; i++; continue; }
+    if(/^\s*([-*]|\d+[.)])\s+/.test(l)){
+      const ordered = /^\s*\d/.test(l); const startN = ordered ? parseInt(l, 10) : 1; const items = [];
+      while(i < lines.length && /^\s*([-*]|\d+[.)])\s+/.test(lines[i])) items.push(lines[i++].replace(/^\s*([-*]|\d+[.)])\s+/,""));
+      html += `<${ordered?`ol start="${startN}"`:"ul"}>${items.map(t=>`<li>${mdInline(t)}</li>`).join("")}</${ordered?"ol":"ul"}>`;
+      continue;
+    }
+    if(!l.trim()){ i++; continue; }
+    const para = []; while(i < lines.length && lines[i].trim() && !/^\s*(\||#{1,4}\s|[-*]\s|\d+[.)]\s|```)/.test(lines[i])) para.push(lines[i++]);
+    html += `<p>${para.map(mdInline).join("<br>")}</p>`;
+  }
+  return html;
+}
+
+function showPlan(plan){
+  W.current = plan;
+  $("#w-outpanel").hidden = false;
+  $("#w-outtitle").textContent = `Plan for the week of ${plan.weekStart}${plan.book ? " · " + plan.book : ""}`;
+  $("#w-out").innerHTML = mdToHtml(plan.text || "");
+  const used = plan.usedIds || [];
+  $("#w-outnote").textContent = (plan.truncated ? "This plan was cut short. Generate again with fewer posting days or a shorter shortlist. " : "")
+    + (used.length ? `${used.length} entr${used.length===1?"y":"ies"} used in this plan.` : "");
+  $("#w-mark").hidden = !used.length || plan.marked;
+}
+
+async function savePlan(plan){
+  if(localMode){
+    const i = W.plans.findIndex(p=>p.weekStart===plan.weekStart);
+    if(i>=0) W.plans[i]=plan; else W.plans.unshift(plan);
+    try{ localStorage.setItem("qb-plans", JSON.stringify(W.plans)); }catch(e){}
+    renderPlans(); return;
+  }
+  await db.collection("plans").doc(plan.weekStart).set(plan);
+}
+function renderPlans(){
+  const el = $("#w-plans");
+  if(!W.plans.length){ el.textContent = "No plans saved yet."; return; }
+  el.innerHTML = W.plans.map(p => `<div class="planrow"><span><b>Week of ${esc(p.weekStart)}</b>${p.book ? " · " + esc(p.book) : ""} · ${(p.dates||[]).length} posts · ${(p.usedIds||[]).length} entries${p.marked?" · marked as planned":""}</span>
+    <span class="row"><button class="btn ghost" data-plan="${esc(p.weekStart)}">Open</button></span></div>`).join("");
+}
+$("#w-plans").addEventListener("click", e=>{
+  const b = e.target.closest("[data-plan]"); if(!b) return;
+  const p = W.plans.find(x=>x.weekStart===b.dataset.plan); if(p){ showPlan(p); $("#w-outpanel").scrollIntoView({behavior:"smooth"}); }
+});
+function startPlans(){
+  if(localMode){
+    try{ W.plans = JSON.parse(localStorage.getItem("qb-plans")||"[]"); }catch(e){ W.plans = []; }
+    renderPlans(); return;
+  }
+  db.collection("plans").orderBy("createdAt","desc").onSnapshot(snap=>{
+    W.plans = snap.docs.map(d=>d.data());
+    renderPlans();
+    if(W.current){ const upd = W.plans.find(p=>p.weekStart===W.current.weekStart); if(upd && upd.marked !== W.current.marked) showPlan(upd); }
+  }, ()=>{});
+  db.doc("settings/weekly").get().then(s=>{ if(s.exists){ const d=s.data(); if(d.series && !$("#w-series").value) $("#w-series").value = d.series; } }).catch(()=>{});
+}
+async function saveSettings(){
+  if(localMode || !db) return;
+  try{ await db.doc("settings/weekly").set({ series: $("#w-series").value }); }catch(e){}
+}
+$("#w-series").addEventListener("change", saveSettings);
+
+$("#w-generate").addEventListener("click", async ()=>{
+  const dates = weekDates();
+  if(!W.selected.size || !dates.length){ setStatus("#w-status","Select at least one entry and one posting day.",true); return; }
+  if(!W.sample){ setStatus("#w-status","The sample plan is not ready yet. Try again.",true); return; }
+  const prompt = buildWeeklyPrompt();
+  const weekStart = $("#w-start").value || nextMonday();
+  W.ctl = new AbortController();
+  $("#w-generate").disabled = true; $("#w-stop").hidden = false;
+  $("#w-outpanel").hidden = false; $("#w-outtitle").textContent = `Plan for the week of ${weekStart}`;
+  $("#w-out").innerHTML = `<p class="note">Building the sample plan…</p>`;
+  $("#w-mark").hidden = true; $("#w-outnote").textContent = "";
+  let last = 0;
+  try{
+    const res = await W.sample(prompt, { modelTier:"complex", cache:false, signal:W.ctl.signal,
+      onText: ({text}) => { const now = Date.now(); if(now - last > 400){ last = now; $("#w-out").innerHTML = mdToHtml(text); } } });
+    const plan = { weekStart, dates, book: $("#w-book").value || "", entryIds:[...W.selected], usedIds: idsUsed(res.text), text: res.text,
+      truncated: !!res.truncated, marked:false, createdAt: Date.now() };
+    await savePlan(plan); showPlan(plan);
+    setStatus("#w-status","Plan saved. Review it, then mark the used entries as Planned.");
+  }catch(e){
+    const code = e && e.code;
+    if(e && e.text) $("#w-out").innerHTML = mdToHtml(e.text);
+    if(code === "cancelled") setStatus("#w-status","Stopped.");
+    else if(code === "not_granted" || code === "sampling_disabled" || code === "not_declared" || code === "capability_disabled" || code === "capability_removed"){
+      W.sample = null; $("#w-generate").hidden = true;
+      setStatus("#w-status","The sample plan is not available.",true);
+    }
+    else if(code === "rate_limited") setStatus("#w-status","You've hit a usage limit. Try again later, or copy the prompt into a chat.",true);
+    else if(code === "prompt_too_large") setStatus("#w-status","The shortlist is too large. Select fewer entries and try again.",true);
+    else setStatus("#w-status","The plan couldn't be generated. Try again, or copy the prompt into a chat.",true);
+  }finally{
+    $("#w-generate").disabled = false; $("#w-stop").hidden = true;
+  }
+});
+$("#w-stop").addEventListener("click", ()=> W.ctl && W.ctl.abort());
+$("#w-out").addEventListener("click", e=>{
+  const b = e.target.closest("[data-copyblock]"); if(!b) return;
+  copyText(b.closest(".copyblock").querySelector("pre").textContent, "#w-status", "Copied.");
+});
+$("#w-mode").addEventListener("change", ()=>{ $("#w-seriesfield").hidden = $("#w-mode").value === "posts"; });
+$("#w-seriesfield").hidden = true;
+$("#w-copyplan").addEventListener("click", ()=>{ if(W.current) copyText(W.current.text, "#w-status", "Plan copied."); });
+$("#w-mark").addEventListener("click", async ()=>{
+  const plan = W.current; if(!plan) return;
+  $("#w-mark").disabled = true;
+  let n = 0;
+  for(const id of plan.usedIds || []){
+    try{ await patchItem(id, { status:"Planned", plannedWeek: plan.weekStart }); n++; }catch(e){}
+  }
+  plan.marked = true;
+  try{ await savePlan(plan); }catch(e){}
+  $("#w-mark").disabled = false; $("#w-mark").hidden = true;
+  setStatus("#w-status", `${n} entr${n===1?"y":"ies"} marked as Planned. Next week's shortlist will skip them.`);
+  W.offset = 0; repick();
+});
+
+const B = { plans:[], current:null, ctl:null, lastBook:"" };
+function planBooks(){
+  const t = new Set(state.items.map(i=>i.book).filter(Boolean));
+  state.books.forEach(b=>b.title && t.add(b.title));
+  return [...t].sort((a,b)=>a.localeCompare(b));
+}
+function locSort(a,b){ const n = x => { const m = String(x).match(/\d+/); return m ? +m[0] : 999; }; return n(a)-n(b) || String(a).localeCompare(String(b)); }
+function renderPlanTab(){
+  const sel = $("#b-book"); if(!sel) return;
+  const books = planBooks(), cur = sel.value || B.lastBook || books[0] || "";
+  sel.innerHTML = books.length ? books.map(b=>{ const n = state.items.filter(i=>i.book===b).length; return `<option value="${esc(b)}" ${b===cur?"selected":""}>${esc(b)} (${n})</option>`; }).join("") : `<option value="">No books yet</option>`;
+  B.lastBook = sel.value;
+  const ents = state.items.filter(i=>i.book===sel.value);
+  const counts = {}; ents.forEach(i=>{ const k = lipOf(i); counts[k] = (counts[k]||0)+1; });
+  $("#b-pillars").innerHTML = PILLARS.map(p=>`<div class="pk${counts[p.name]?"":" zero"}"><div class="pkn"><span><span class="dot" style="background:var(${p.c})"></span>${esc(p.name)}</span><span class="ref">${counts[p.name]||0}</span></div><p><i>${esc(p.q)}</i></p></div>`).join("");
+  const tools = (db ? state.tools : []).filter(t=>t.book===sel.value);
+  const quotes = ents.filter(i=>i.quote).length;
+  const locs = [...new Set(ents.map(i=>i.page).filter(Boolean))].sort(locSort);
+  const prof = bookProfile(sel.value);
+  $("#b-cover").innerHTML = sel.value
+    ? `Source material for this book: ${ents.length} entries (${quotes} verified quote${quotes===1?"":"s"}), ${tools.length} tools${prof?", book profile":", no book profile"}. Locators covered: ${esc(locs.slice(0,30).join(", ") || "none")}${locs.length>30?"…":""}. Pillars with 0 entries are left out unless the book genuinely fits them.`
+    : "Import a book first.";
+}
+function bookPayload(title){
+  const ents = state.items.filter(i=>i.book===title);
+  const prof = bookProfile(title);
+  const tools = (db ? state.tools : []).filter(t=>t.book===title);
+  return {
+    profile: prof ? { title:prof.title, author:prof.author, year:prof.year, description:prof.description, bestFor:prof.bestFor, mainIdeas:prof.mainIdeas, frameworks:prof.lists } : null,
+    entries: ents.slice().sort((a,b)=>locSort(a.page,b.page)).map(e=>({ id:e.id, locator:e.page||"", entry_type:entryType(e), suggested_pillar:lipOf(e), theme:themeOf(e),
+      evidence:e.evidence||"", claim_type:claimOf(e), quote:e.quote||"", quote_by:e.quote?(e.quote_by||e.author||""):"",
+      insight:e.insight||"", discover:e.discover||"", example:e.example||"", action:e.action||"", hook:e.hook||"",
+      question:e.question||"", caveat_note:caveatOf(e), status:e.status||"Idea" })),
+    tools: tools.map(t=>({ name:t.name, need:t.cat, for:t.aud, when:t.when, how:t.how, ages:toolAge(t), locator:t.page||"" }))
+  };
+}
+function bookPlanUsed(text, title){ return state.items.filter(i=>i.book===title && text.includes(i.id)).map(i=>i.id); }
+function showBookPlan(plan){
+  B.current = plan;
+  $("#b-outpanel").hidden = false;
+  $("#b-outtitle").textContent = `${plan.book} · ${plan.posts} post${plan.posts===1?"":"s"}`;
+  $("#b-out").innerHTML = mdToHtml(plan.text || "");
+  const used = plan.usedIds || [];
+  $("#b-outnote").textContent = (plan.truncated ? "This plan was cut short. Generate again with fewer posts. " : "")
+    + `Created ${new Date(plan.createdAt).toLocaleDateString()} from ${plan.source==="files"?"the book files and your notes":"your notes"}. `
+    + (used.length ? `${used.length} entr${used.length===1?"y":"ies"} used.` : "");
+  $("#b-mark").hidden = !used.length || plan.marked;
+}
+async function saveBookPlan(plan){
+  if(localMode || !db){
+    const i = B.plans.findIndex(p=>p.id===plan.id);
+    if(i>=0) B.plans[i]=plan; else B.plans.unshift(plan);
+    try{ localStorage.setItem("qb-bookplans", JSON.stringify(B.plans)); }catch(e){}
+    renderBookPlans(); return;
+  }
+  await db.collection("bookplans").doc(plan.id).set(plan);
+}
+function renderBookPlans(){
+  const el = $("#b-plans");
+  if(!B.plans.length){ el.textContent = "No book plans saved yet."; return; }
+  el.innerHTML = B.plans.map(p => `<div class="planrow"><span><b>${esc(p.book)}</b> · ${p.posts} posts · ${esc(new Date(p.createdAt).toLocaleDateString())}${p.review?" · with review":""}${p.marked?" · marked as planned":""}</span>
+    <span class="row"><button class="btn ghost" data-bplan="${esc(p.id)}">Open</button></span></div>`).join("");
+}
+function startBookPlans(){
+  if(localMode || !db){
+    try{ B.plans = JSON.parse(localStorage.getItem("qb-bookplans")||"[]"); }catch(e){ B.plans = []; }
+    renderBookPlans(); return;
+  }
+  db.collection("bookplans").orderBy("createdAt","desc").onSnapshot(snap=>{
+    B.plans = snap.docs.map(d=>d.data()); renderBookPlans();
+  }, ()=>{});
+}
+$("#b-plans").addEventListener("click", e=>{
+  const b = e.target.closest("[data-bplan]"); if(!b) return;
+  const p = B.plans.find(x=>x.id===b.dataset.bplan); if(p){ showBookPlan(p); $("#b-outpanel").scrollIntoView({behavior:"smooth"}); }
+});
+$("#b-book").addEventListener("change", ()=>{ B.lastBook = $("#b-book").value; renderPlanTab(); });
+$("#b-review").addEventListener("change", ()=>{ $("#b-reactfield").hidden = !$("#b-review").checked; });
+$("#b-out").addEventListener("click", e=>{
+  const b = e.target.closest("[data-copyblock]"); if(!b) return;
+  copyText(b.closest(".copyblock").querySelector("pre").textContent, "#b-status", "Copied.");
+});
+$("#b-copyplan").addEventListener("click", ()=>{ if(B.current) copyText(B.current.text, "#b-status", "Plan copied."); });
+$("#b-mark").addEventListener("click", async ()=>{
+  const plan = B.current; if(!plan) return;
+  $("#b-mark").disabled = true; let n = 0;
+  for(const id of plan.usedIds || []){ try{ await patchItem(id, { status:"Planned" }); n++; }catch(e){} }
+  plan.marked = true; try{ await saveBookPlan(plan); }catch(e){}
+  $("#b-mark").disabled = false; $("#b-mark").hidden = true;
+  setStatus("#b-status", `${n} entr${n===1?"y":"ies"} marked as Planned.`);
+});
+/* ---------- instant content generator (brief + pillars, from notes) ---------- */
+const PSTYLE = {
+  "What I Learned": { purpose:"Help readers understand one idea from the book and see something differently.", bg:"Warm Cream #FAF5ED", text:"Warm Espresso #5A443B", accent:"Muted Sage #A8B5A0", card:"White #FFFFFF", image:"an open notebook beside a closed book on linen, soft window light, one sprig of greenery", series:"Understand This" },
+  "Ideas for Real Life": { purpose:"Offer one small, realistic way to use an idea from the book in everyday life.", bg:"Warm Cream #FAF5ED", text:"Warm Espresso #5A443B", accent:"Soft Terracotta #C77D63", card:"White #FFFFFF", image:"a mug and a single sticky note on a wooden table in morning light, everyday and uncluttered", series:"One Idea, One Experiment" },
+  "Little Books, Big Conversations": { purpose:"Give parents and carers a way into a meaningful conversation with a child.", bg:"Warm Cream #FAF5ED", text:"Warm Espresso #5A443B", accent:"Dusty Pink #DDA0AE", card:"White #FFFFFF", image:"small shoes beside a low stack of picture books on a rug, warm afternoon light, no faces", series:"Between the Pages" },
+  "Pause & Reflect": { purpose:"Invite a quiet moment of reflection the reader can take into their week.", bg:"White #FFFFFF", text:"Warm Espresso #5A443B", accent:"Muted Sage #A8B5A0", card:"Warm Cream #FAF5ED", image:"a journal and pencil with the soft shadow of a plant across the page", series:"A Question to Sit With" },
+  "Stories That Stay": { purpose:"Share what stays with a reader after the last page.", bg:"White #FFFFFF", text:"Warm Espresso #5A443B", accent:"Cyclamen Pink #C52D78", card:"Warm Cream #FAF5ED", image:"a book lying open face-down on a blanket by a window at dusk", series:"Between the Pages" }
+};
+const DISCUSS = {
+  "What I Learned": "Which part of this rings true for you, and which part would you question?",
+  "Ideas for Real Life": "Have you tried something like this? What made it easier or harder?",
+  "Little Books, Big Conversations": "What helps the children in your life open up about something hard?",
+  "Pause & Reflect": "What would you want to remember from this a month from now?",
+  "Stories That Stay": "Which book stayed with you long after you finished it?"
+};
+function sentences(s){ return String(s||"").replace(/\s+/g," ").trim().match(/[^.!?]+[.!?]*/g) || []; }
+function clip(s, max){
+  s = String(s||"").replace(/\s+/g," ").trim(); if(!s) return "";
+  if(s.split(" ").length <= max) return s;
+  let out = ""; for(const x of sentences(s)){ const t = (out + " " + x).trim(); if(t.split(" ").length > max) break; out = t; }
+  return out || s.split(" ").slice(0, max).join(" ") + "…";
+}
+function endDot(s){ s = String(s||"").trim(); return !s ? "" : /[.!?…”"']$/.test(s) ? s : s + "."; }
+function youQ(q){ return String(q||"").replace(/\bI\b/g,"you").replace(/\bme\b/g,"you").replace(/\bmy\b/g,"your"); }
+function tryText(a){ a = String(a||"").trim().replace(/^try\s+/i,""); return a ? a[0].toUpperCase() + a.slice(1) : ""; }
+function headlineOf(it){ return clip(it.hook || sentences(it.insight)[0] || it.book, 15).replace(/\.$/,""); }
+function tagify(s){ return "#" + String(s||"").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]/g,""); }
+function hashtagsOf(it){
+  const p = pillarOf(lipOf(it));
+  const topics = (it.tags||[]).map(t=>String(t).toLowerCase()).filter(t=>!ENTRY_TYPES.includes(t)).slice(0,3).map(tagify);
+  const set = new Set(["#lifeinprogress", p.tag, ...topics, tagify(it.book).slice(0,30), "#booknotes", "#readreflectgrow"]);
+  if(lipOf(it)==="Little Books, Big Conversations") set.add("#parentingwithintention");
+  if(lipOf(it)==="Pause & Reflect") set.add("#journalprompts");
+  return [...set].filter(t=>t.length>2).slice(0,10).join(" ");
+}
+function postParts(it){
+  const pl = lipOf(it), st = PSTYLE[pl] || PSTYLE["What I Learned"], cl = claimOf(it);
+  const by = it.author || "the author", loc = it.page ? ` (${it.page})` : "";
+  const q = it.question || DISCUSS[pl];
+  const quoteLine = it.quote ? `“${it.quote}” — ${it.quote_by || by}, ${it.book}${loc}` : "";
+  const slides = [
+    `Slide 1 — Cover: ${headlineOf(it)} · An idea from ${it.book}`,
+    `Slide 2 — Explanation: ${clip(it.insight, 30)}`,
+    `Slide 3 — Deeper insight: ${it.quote ? quoteLine : clip(it.discover || it.insight, 30)}`,
+    `Slide 4 — Practical example: ${clip(it.example || tryText(it.action), 30)}${it.example && it.action ? " Try: " + clip(tryText(it.action), 16) : ""}`,
+    `Slide 5 — Nuance: ${clip(caveatOf(it) || "Ideas from books are starting points, not rules. Take what fits your life.", 30)}`,
+    `Slide 6 — Reflection question: ${youQ(questionOf(it))} · Save it for a quiet moment · @your.account`
+  ];
+  const pl2 = / and |&/.test(by);
+  const lead = cl==="Research the author cites" ? `In ${it.book}, ${by} ${pl2?"draw":"draws"} on research to suggest:`
+    : cl==="Author's view" ? `In ${it.book}, ${by} ${pl2?"argue":"argues"}:`
+    : `In ${it.book}, ${by} ${pl2?"explain":"explains"}:`;
+  const paras = [
+    headlineOf(it) + ".",
+    lead + " " + endDot(it.insight) + (it.discover ? " " + endDot(it.discover) : ""),
+    it.example ? "Where it might show up: " + endDot(it.example) : "",
+    it.action ? "One small thing to try, if it fits: " + endDot(tryText(it.action)) : "",
+    "Worth knowing: " + endDot(caveatOf(it) || "this is one book's view, and it may not fit everyone."),
+    "[Optional: add your own note here — only if it's true for you.]",
+    q,
+    `Idea from ${it.book} by ${by}${loc}, in our own words${it.quote ? `; the short quote is the ${pl2?"authors'":"author's"}` : ""}.`
+  ];
+  const cap = paras.filter(Boolean).join("\n\n");
+  return { pl, st, q, slides, cap,
+    takeaway: it.action ? endDot(tryText(it.action)) + " Small, optional, and only if it suits your situation." : "None needed — this one is for understanding, not doing.",
+    hashtags: hashtagsOf(it), quoteLine };
+}
+function postMarkdown(it, n){
+  const P = postParts(it), st = P.st;
+  return [
+    `POST ${n} — ${P.pl} — ${headlineOf(it)}`,
+    "",
+    `**Series:** ${st.series} · **Book:** ${it.book}${it.author?` by ${it.author}`:""} · **Locator:** ${it.page || "not recorded"} · **Entry:** ${it.id}`,
+    "",
+    `**Purpose and audience:** ${st.purpose} Audience: ${(($("#b-aud") && $("#b-aud").value.trim()) || "thoughtful readers").replace(/^./, c=>c.toLowerCase())}.`,
+    "",
+    `**Central idea:** ${endDot(it.insight)}${claimOf(it)?` (${claimOf(it)}.)`:""}`,
+    "",
+    "```slides", P.slides.join("\n"), "```",
+    "",
+    "```caption", P.cap, "```",
+    "",
+    `**Takeaway or experiment:** ${P.takeaway}`,
+    "",
+    `**Discussion question:** ${P.q}`,
+    "",
+    "```hashtags", P.hashtags, "```",
+    "",
+    `**Canva visual direction:** background ${st.bg}, text ${st.text}, accent ${st.accent}, cards ${st.card}. 1080 × 1350 px, 96 px margins. Headline in Cormorant Garamond (64–72 pt), body in DM Sans (30–34 pt), a thin ${st.accent.split(" #")[0].toLowerCase()} rule under each headline and a small credit line on every slide.${it.quote ? " Quote slide: Dusty Pink #DDA0AE background, Warm Espresso text, credit underneath." : ""} Cover image idea: ${st.image}. No book covers, no text in generated images.`,
+    "",
+    `**Source check:** ${it.quote ? "Quote verified word for word against the book (15 words or fewer) — keep it exactly as written, with the credit. " : "No quotation — everything is paraphrase, so don't use quotation marks. "}${claimOf(it) ? claimOf(it) + " — present it that way." : ""}`
+  ].join("\n");
+}
+function pickForBook(title, n){
+  const ents = state.items.filter(i=>i.book===title && (i.insight||i.quote));
+  const fresh = ents.filter(i=>(i.status||"Idea")==="Idea");
+  const pool = (fresh.length >= n ? fresh : ents).slice();
+  const score = i => (i.quote?3:0) + (i.hook?1:0) + (i.example&&i.action?1:0) + (i.question?1:0);
+  const by = {}; pool.forEach(i=>{ const k = lipOf(i); (by[k] = by[k]||[]).push(i); });
+  Object.values(by).forEach(a=>a.sort((x,y)=>score(y)-score(x) || locSort(x.page,y.page)));
+  const order = ["What I Learned","Ideas for Real Life","Little Books, Big Conversations","Pause & Reflect","Stories That Stay"].filter(k=>by[k]);
+  const out = []; let r = 0;
+  while(out.length < n && order.some(k=>by[k].length > r)){ for(const k of order){ if(by[k][r] && out.length < n) out.push(by[k][r]); } r++; }
+  return out;
+}
+function bookSetMarkdown(title, n){
+  const ents = state.items.filter(i=>i.book===title), prof = bookProfile(title) || {};
+  const any = ents[0] || {}, author = prof.author || any.author || "";
+  const picks = pickForBook(title, n);
+  const locs = [...new Set(ents.map(i=>i.page).filter(Boolean))].sort(locSort);
+  const counts = {}; ents.forEach(i=>{ const k = lipOf(i); counts[k] = (counts[k]||0)+1; });
+  const pc = {}; picks.forEach(i=>{ const k = lipOf(i); pc[k] = (pc[k]||0)+1; });
+  const cell = s => String(s||"—").replace(/\|/g,"/").replace(/\s+/g," ").trim();
+  const mapRows = picks.concat(ents.filter(e=>!picks.includes(e) && (e.quote||e.hook)).slice(0, Math.max(0, 12 - picks.length)));
+  const reflect = ents.filter(i=>["exercise","question"].includes(entryType(i))).slice(0,4);
+  const L = [];
+  L.push(`## Book overview`, "", `**${title}**${author?` by ${author}`:""}${prof.year?` (${prof.year})`:""}.`, "");
+  if(prof.description) L.push(prof.description, "");
+  if(prof.bestFor) L.push(`**Best for:** ${prof.bestFor}`, "");
+  if((prof.mainIdeas||[]).length){ L.push("**Main ideas (in our words):**"); prof.mainIdeas.slice(0,6).forEach(x=>L.push("- " + x)); L.push(""); }
+  L.push(`## Source coverage`, "", `Built instantly from your ${ents.length} reading notes on this book (${ents.filter(i=>i.quote).length} verified quotes), not from the full text. Locators covered: ${locs.join(", ") || "none recorded"}. Anything outside these notes is not covered here and has not been checked. Locators are chapter references; there are no page numbers.`, "");
+  L.push(`## Content map`, "", `| Entry | Pillar | Idea | What the author actually says | Source locator | Why it matters | Everyday application | Thoughtful question | Caveat or limitation |`, `| --- | --- | --- | --- | --- | --- | --- | --- | --- |`);
+  mapRows.forEach(i=>L.push(`| ${cell(i.id)} | ${cell(lipOf(i))} | ${cell(headlineOf(i))} | ${cell(i.insight)} | ${cell(i.page)} | ${cell(i.discover)} | ${cell(i.action)} | ${cell(questionOf(i))} | ${cell(caveatOf(i))} |`));
+  L.push("", `## Pillar allocation`, "");
+  PILLARS.forEach(p=>{
+    const have = counts[p.name]||0, used = pc[p.name]||0;
+    L.push(`- **${p.name}** — ${used} post${used===1?"":"s"} (${have} matching notes). ${have ? (used ? "Fits: " + p.d : "Fits, but held back for variety.") : (p.name==="Stories That Stay" ? "Not used: this is not fiction." : "Not used: the notes don't support it, so it isn't forced.")}`);
+  });
+  L.push("", `## Posts`, "");
+  picks.forEach((it, k)=>{ L.push(postMarkdown(it, k+1), ""); });
+  L.push(`## Reflection prompts and experiments`, "", "Open questions and small, optional experiments. They may not suit everyone; skip any that don't fit.");
+  (reflect.length ? reflect : picks.slice(0,3)).forEach(i=>L.push(`- ${questionOf(i)}${i.action?` — Optional experiment: ${endDot(i.action)}`:""} (${i.page||"no locator"})`));
+  L.push("", `## Canva design guidance`, "",
+    "- One template per pillar, duplicated for each post: What I Learned = cream + sage; Ideas for Real Life = cream + terracotta; Little Books, Big Conversations = cream + dusty pink; Pause & Reflect = white + sage; Stories That Stay = white + cyclamen accent.",
+    "- Warm Espresso #5A443B for all text; Cyclamen Pink #C52D78 only for small accents, never a full background.",
+    "- Cormorant Garamond headlines, DM Sans body, 1080 × 1350 px, generous white space, credit line on every slide.",
+    "- Quote slides on Dusty Pink #DDA0AE with the credit (who said it, book, chapter) directly under the quote.",
+    "- Your own photos of the physical book are fine; never recreate a cover.", "",
+    `## Fact-check and copyright checklist`, "",
+    "- ✓ Quotes were checked word for word against the book, are 15 words or fewer, and are credited with chapter locators.",
+    "- ✓ Everything else is paraphrased in our own words — no quotation marks around paraphrase.",
+    "- ⚠ Locators are chapter references only; don't add page numbers.",
+    "- ⚠ Claims marked “Author's view” or “Author's professional experience” must be presented as such, not as scientific consensus.",
+    "- ⚠ Before posting a “Research the author cites” idea, check the original study if you mention research.",
+    "- ⚠ Replace or delete every [Optional: …] line; never add experiences that aren't yours.",
+    "- ⚠ Sensitive topics: re-read for tone.",
+    "- ✓ No long passages, lists, exercises or chapter structures are reproduced.");
+  return { text: L.join("\n"), usedIds: picks.map(i=>i.id) };
+}
+$("#b-instant").addEventListener("click", async ()=>{
+  const title = $("#b-book").value;
+  if(!title){ setStatus("#b-status","Pick a book first.",true); return; }
+  const posts = Math.max(1, Math.min(10, +$("#b-n").value || 6));
+  const r = bookSetMarkdown(title, posts);
+  if(!r.usedIds.length){ setStatus("#b-status","This book has no notes to build posts from yet.",true); return; }
+  const plan = { id: slugify(title) + "-" + Date.now().toString(36), book:title, posts:r.usedIds.length, source:"instant", review:false,
+    audience:$("#b-aud").value.trim(), text:r.text, usedIds:r.usedIds, truncated:false, marked:false, createdAt:Date.now() };
+  showBookPlan(plan);
+  $("#b-outpanel").scrollIntoView({behavior:"smooth"});
+  try{ await saveBookPlan(plan); setStatus("#b-status", `${plan.posts} posts built from your notes and saved.`); }
+  catch(e){ setStatus("#b-status","Built, but couldn't save it. Copy the plan to keep it.",true); }
+});
+/* single-entry post */
+function openPost(it){
+  const d = $("#postdlg");
+  $("#postdlg-title").textContent = `${lipOf(it)} · ${it.book}`;
+  $("#postdlg-body").innerHTML = mdToHtml(postMarkdown(it, 1));
+  d.dataset.id = it.id;
+  try{ d.showModal(); }catch(e){ d.setAttribute("open",""); }
+}
+document.addEventListener("click", e=>{
+  const b = e.target.closest("[data-buildpost]"); if(!b) return;
+  const it = state.items.find(x=>x.id===b.dataset.buildpost); if(it) openPost(it);
+});
+$("#postdlg-body").addEventListener("click", e=>{
+  const b = e.target.closest("[data-copyblock]"); if(!b) return;
+  copyText(b.closest(".copyblock").querySelector("pre").textContent, "#postdlg-status", "Copied.");
+});
+$("#postdlg-copy").addEventListener("click", ()=>{ const it = state.items.find(x=>x.id===$("#postdlg").dataset.id); if(it) copyText(postMarkdown(it,1).replace(/^POST 1 — /,""), "#postdlg-status", "Whole post copied."); });
+$("#postdlg-close").addEventListener("click", ()=>$("#postdlg").close());
+
+
+$("#w-start").value = nextMonday();
+$("#w-start").addEventListener("change", renderWeekly);
+(async ()=>{ try{ W.sample = await window.claude?.use?.("sample"); }catch(e){ W.sample = null; } if(!W.sample) $("#w-generate").hidden = true; })();
+
+try{ const v = sessionStorage.getItem("qb-view"); if(v) showView(v); }catch(e){}
+render();
+boot();
+
+/* ---------- toolkit ---------- */
+const TOOL_SEED = [];
+const TOOL_CATS = ["Boundaries & saying no","Calming & regulation","Communication & scripts","Connection & attachment","Discipline & limits","Emotions & feelings","Habits & routines","Independence & confidence","Screens & tech","Self-care for parents","Time & focus"];
+const AUD = {child:"With child",adult:"For me",both:"Both"};
+function allTools(){ return db ? state.tools : TOOL_SEED; }
+function fillToolFilters(){
+  const books=[...new Set(allTools().map(t=>t.book))].sort();
+  const cur=$("#tkbook").value;
+  $("#tkbook").innerHTML = `<option value="">All books</option>` + books.map(c=>`<option>${esc(c)}</option>`).join("");
+  $("#tkbook").value = books.includes(cur)?cur:"";
+}
+(function initToolkit(){
+  $("#tkcat").innerHTML += TOOL_CATS.map(c=>`<option>${esc(c)}</option>`).join("");
+  ["#tkq","#tkcat","#tkbook","#tkaud","#tkage"].forEach(s=>$(s).addEventListener("input",renderTools));
+  $("#tkcopy").addEventListener("click",()=>{ const l=toolsShown(); copyText(l.map(toolText).join("\n\n"),"#tkstatus",`${l.length} tools copied.`); });
+  document.addEventListener("click",e=>{ const b=e.target.closest("[data-toolcopy]"); if(b){ const t=allTools().find(x=>x.id===b.dataset.toolcopy); if(t) copyText(toolText(t),"#tkstatus","Tool copied."); } });
+  renderTools();
+})();
+function toolAge(t){ return t.ages || (state.toolAges||{})[t.id] || ""; }
+function ageRange(s){
+  s=String(s||"");
+  if(!s) return null;
+  if(/parent/i.test(s)) return "parent";
+  if(/all ages/i.test(s)) return [0,99];
+  const m=s.match(/(\d+)\s*[–-]\s*(\d+)/); if(m) return [+m[1],+m[2]];
+  const p=s.match(/(\d+)\s*\+/); if(p) return [+p[1],99];
+  return null;
+}
+function ageFits(t,f){
+  if(!f) return true;
+  const r=ageRange(toolAge(t));
+  if(f==="parent") return r==="parent" || t.aud==="adult";
+  if(r==="parent") return false;
+  if(!r) return true;
+  const [lo,hi]=f.split("-").map(Number);
+  return r[0]<=hi && r[1]>=lo;
+}
+function toolsShown(){
+  const q=$("#tkq").value.trim().toLowerCase(), c=$("#tkcat").value, b=$("#tkbook").value, a=$("#tkaud").value, ag=$("#tkage").value;
+  return allTools().filter(t=>(!c||t.cat===c)&&(!b||t.book===b)&&(!a||t.aud===a||t.aud==="both")&&ageFits(t,ag)&&(!q||[t.name,t.when,t.how,t.book,t.cat,toolAge(t)].join(" ").toLowerCase().includes(q)));
+}
+function toolText(t){ const ag=toolAge(t); return `${t.name} (from ${t.book}${t.page?", "+t.page:""})\nWhen: ${t.when}\nHow: ${t.how}${ag?`\nAges: ${ag}`:""}`; }
+function renderTools(){
+  if(!$("#tklist")) return;
+  fillToolFilters();
+  const list=toolsShown(), groups={}, total=allTools().length;
+  list.forEach(t=>(groups[t.cat]=groups[t.cat]||[]).push(t));
+  $("#tkcount").textContent=`${list.length} of ${total} tools`;
+  $("#tklist").innerHTML = list.length ? Object.keys(groups).sort().map(g=>`<h3 class="tkgroup">${esc(g)} <span class="ref">${groups[g].length}</span></h3><div class="tkgrid">${groups[g].sort((x,y)=>x.book.localeCompare(y.book)).map(t=>`<article class="tool">
+    <h4>${esc(t.name)}</h4><p class="when">${esc(t.when)}</p><p>${esc(t.how)}</p>
+    <div class="src"><span>${esc(t.book)}</span><span class="row" style="gap:6px">${toolAge(t)?`<span class="aud agechip">${esc(/parent/i.test(toolAge(t))?"Parent":(/all/i.test(toolAge(t))?"All ages":"Ages "+toolAge(t)))}</span>`:""}<span class="aud">${AUD[t.aud]||"Both"}</span><button class="btn ghost" data-toolcopy="${esc(t.id)}">Copy</button></span></div></article>`).join("")}</div>`).join("") : `<div class="empty-state">${total?"No tools match.":"No tools yet. Import a book with the extraction prompt to fill the Toolkit."}</div>`;
+}
+
+/* ---------- share ---------- */
+const SH = {mode:"quotes"};
+function creditLine(it){ return `${it.book}${it.author?` by ${it.author}`:""}`; }
+function ideaText(it){
+  const p = pillarOf(lipOf(it)), lines=[];
+  if(it.hook) lines.push(it.hook, "");
+  if(it.insight) lines.push(it.insight);
+  if(it.discover) lines.push(it.discover);
+  if(it.action) lines.push("", "One small thing to try: " + it.action);
+  if(it.question) lines.push("", it.question);
+  lines.push("", `Idea from ${creditLine(it)}.`, "", `#lifeinprogress ${p.tag} #readreflectgrow`);
+  return lines.join("\n");
+}
+function shareShown(){
+  const q=$("#shq").value.trim().toLowerCase(), b=$("#shbook").value, pl=$("#shpillar").value, sv=$("#shsaved").checked, fr=$("#shfresh").checked;
+  return state.items.filter(it=>{
+    if(SH.mode==="quotes" && !it.quote) return false;
+    if(SH.mode==="ideas" && !(it.hook||it.insight)) return false;
+    if(b && it.book!==b) return false;
+    if(pl && lipOf(it)!==pl) return false;
+    if(sv && !it.saved) return false;
+    if(fr && (it.status||"Idea")==="Posted") return false;
+    if(q && ![it.quote,it.quote_by,it.book,it.author,it.hook,it.insight,it.discover,it.action,(it.tags||[]).join(" ")].join(" ").toLowerCase().includes(q)) return false;
+    return true;
+  }).sort((x,y)=>(y.saved?1:0)-(x.saved?1:0) || String(x.book).localeCompare(String(y.book)) || (y.createdAt||0)-(x.createdAt||0));
+}
+function shareCard(it){
+  const star = `<button class="star" data-star="${esc(it.id)}" aria-pressed="${!!it.saved}" aria-label="${it.saved?"Remove from saved":"Save for content"}">${it.saved?"★":"☆"}</button>`;
+  const status = `<select aria-label="Status" data-act="status" data-id="${esc(it.id)}" style="width:auto;padding:5px 8px;font-size:13px">${["Idea","Planned","Drafted","Posted"].map(s=>`<option ${(it.status||"Idea")===s?"selected":""}>${s}</option>`).join("")}</select>`;
+  const p = pillarOf(lipOf(it));
+  if(SH.mode==="quotes") return `<article class="qcard${it.saved?" saved":""}">
+    <div class="qtop"><span class="chip" style="--dot:var(${p.c})">${esc(p.name)}</span>${star}</div>
+    <blockquote class="big">“${esc(it.quote)}”</blockquote>
+    <p class="by">— <b>${esc(it.quote_by||it.author||"")}</b>, <i>${esc(it.book)}</i>${it.quote_by&&it.author&&it.quote_by!==it.author?` by ${esc(it.author)}`:""}${it.page?` · ${esc(it.page)}`:""}</p>
+    <div class="row" style="justify-content:space-between"><div class="row"><button class="btn" data-shcopy="card" data-id="${esc(it.id)}">Copy quote</button><button class="btn ghost" data-buildpost="${esc(it.id)}">Build post</button><button class="btn ghost" data-shcopy="caption" data-id="${esc(it.id)}">Copy caption</button></div>${status}</div>
+  </article>`;
+  return `<article class="qcard${it.saved?" saved":""}">
+    <div class="qtop"><span class="chip" style="--dot:var(${p.c})">${esc(p.name)}</span>${star}</div>
+    ${it.hook?`<p class="ihook">${esc(it.hook)}</p>`:""}
+    <p>${esc(it.insight)}</p>
+    ${it.action?`<p class="try"><b>Try:</b> ${esc(it.action)}</p>`:""}
+    <p class="by">Idea from <b>${esc(it.book)}</b>${it.author?` · ${esc(it.author)}`:""}</p>
+    <div class="row" style="justify-content:space-between"><div class="row"><button class="btn primary" data-buildpost="${esc(it.id)}">Build post</button><button class="btn" data-shcopy="idea" data-id="${esc(it.id)}">Copy post text</button></div>${status}</div>
+  </article>`;
+}
+function renderShare(){
+  if(!$("#shlist")) return;
+  const books=[...new Set(state.items.map(i=>i.book).filter(Boolean))].sort(), cb=$("#shbook").value;
+  $("#shbook").innerHTML = `<option value="">All books</option>` + books.map(b=>`<option ${b===cb?"selected":""}>${esc(b)}</option>`).join("");
+  $("#sh-qn").textContent = state.items.filter(i=>i.quote).length;
+  $("#sh-in").textContent = state.items.filter(i=>i.hook||i.insight).length;
+  $("#sh-q").setAttribute("aria-pressed", SH.mode==="quotes"); $("#sh-i").setAttribute("aria-pressed", SH.mode==="ideas");
+  $("#sh-intro").textContent = SH.mode==="quotes"
+    ? "Short lines copied word for word from the books, each credited to who said it and where. Share them with the credit line."
+    : "Ideas from the books, written in your own words: a hook, the idea and something to try. Credit the book as the source.";
+  const list = shareShown(), saved = state.items.filter(i=>i.saved).length;
+  $("#shcount").textContent = `${list.length} shown · ${saved} saved`;
+  $("#shlist").innerHTML = list.length ? list.map(shareCard).join("") : `<div class="empty-state">${state.items.length?"Nothing matches these filters.":"Entries will appear here once books are imported."}</div>`;
+}
+(function initShare(){
+  $("#shpillar").innerHTML += PILLARS.map(p=>`<option>${esc(p.name)}</option>`).join("");
+  ["#shq","#shbook","#shpillar","#shsaved","#shfresh"].forEach(s=>$(s).addEventListener("input",renderShare));
+  document.addEventListener("click", async e=>{
+    const m=e.target.closest("[data-sh]"); if(m){ SH.mode=m.dataset.sh; try{ sessionStorage.setItem("qb-sh", SH.mode); }catch(_){} return renderShare(); }
+    const st=e.target.closest("[data-star]");
+    if(st){ const it=state.items.find(x=>x.id===st.dataset.star); if(!it) return;
+      try{ await patchItem(it.id,{saved:!it.saved}); if(localMode) renderShare(); setStatus("#shstatus", it.saved?"Removed from saved.":"Saved for content."); }
+      catch(err){ setStatus("#shstatus","Couldn't save. Try again.",true); } return; }
+    const c=e.target.closest("[data-shcopy]");
+    if(c){ const it=state.items.find(x=>x.id===c.dataset.id); if(!it) return;
+      const k=c.dataset.shcopy;
+      if(k==="card") return copyText(quoteCard(it),"#shstatus","Quote with credit copied.");
+      if(k==="caption") return copyText(caption(it),"#shstatus","Caption copied.");
+      return copyText(ideaText(it),"#shstatus","Post text copied."); }
+  });
+  $("#shcopy").addEventListener("click",()=>{ const l=shareShown(); copyText(l.map(it=>SH.mode==="quotes"?quoteCard(it):ideaText(it)).join("\n\n———\n\n"),"#shstatus",`${l.length} copied.`); });
+  try{ const m=sessionStorage.getItem("qb-sh"); if(m==="ideas"||m==="quotes") SH.mode=m; }catch(_){}
+  const _render = render;
+  render = function(){ _render(); renderShare(); };
+  renderShare();
+})();
+</script>
+</body>
+</html>
